@@ -90,7 +90,12 @@ export function buildLlmsFullTxt() {
       "",
       `${e.start} to ${e.end} · ${e.location}${e.links?.length ? ` · ${linksLine(e.links)}` : ""}`,
       "",
+      ...(e.summary ? [e.summary, ""] : []),
+      ...(e.metrics?.length ? [`Numbers: ${e.metrics.join(" · ")}`, ""] : []),
       ...e.highlights.map((h) => `- ${h}`),
+      ...(e.projects?.length
+        ? ["", "Projects:", "", ...e.projects.map((p) => `- **${p.name}**: ${p.description}`)]
+        : []),
       ...(e.techTags?.length ? ["", `Stack: ${e.techTags.join(", ")}`] : []),
       "",
     ]),

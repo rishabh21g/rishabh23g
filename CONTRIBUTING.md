@@ -1,6 +1,6 @@
 # Contributing
 
-This is Rishabh Gupta's personal portfolio ([rishabh.business](https://www.rishabh.business)). Bug reports and small fixes are welcome; content changes are made by the owner.
+This is Rishabh Gupta's personal portfolio ([rishabh.business](https://www.rishabh.business)). Bug reports and small fixes are welcome. Content changes are made by the owner.
 
 ## Setup
 

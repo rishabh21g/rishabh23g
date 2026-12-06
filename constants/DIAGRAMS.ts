@@ -308,14 +308,14 @@ const TRYZEN: Diagram = {
       label: "Workers",
       sub: "driver · browser · integrations",
       kind: "service",
-      detail: "Workflow code stays deterministic; every bit of I/O runs in these workers.",
+      detail: "Workflow code stays deterministic. All the I/O runs in these workers.",
     },
     {
       id: "linkedin",
       label: "LinkedIn client",
       sub: "TLS impersonation · Patchright fallback",
       kind: "external",
-      detail: "HTTP with Chrome's TLS and HTTP/2 fingerprint; a pinned Chrome via Patchright when HTTP can't. Always through the sender's proxy.",
+      detail: "HTTP with Chrome's TLS and HTTP/2 fingerprint, and a pinned Chrome via Patchright when HTTP can't. Always through the sender's proxy.",
     },
     {
       id: "mongo",

@@ -65,6 +65,12 @@ export type ResumeBasics = {
   links: ResumeLink[];
 };
 
+/** Something shipped inside a job (Experience tab, expanded row). */
+export type ResumeExperienceProject = {
+  name: string;
+  description: string; // one line
+};
+
 export type ResumeExperience = {
   company: string;
   role: string;
@@ -74,6 +80,11 @@ export type ResumeExperience = {
   highlights: string[];
   techTags?: string[];
   links?: ResumeLink[];
+  /** One line on the role, shown first when the row is expanded. */
+  summary?: string;
+  /** Number first, like ResumeProject.metrics ("100 req/s in production"): it counts up. */
+  metrics?: string[];
+  projects?: ResumeExperienceProject[];
 };
 
 export type ResumeProject = {
@@ -168,11 +179,29 @@ export const RESUME: ResumeData = {
       links: [
         { key: "live", label: "enrich.so", href: "https://enrich.so", icon: FaEarthAsia },
       ],
-      highlights: [
-        "Built **Scout** solo, end to end: an **AI native web search and knowledge API** for LLMs and agents, with its own crawler, index and hybrid retrieval.",
-        "Ran its production fleet, **13 microservices on 6 VPS** serving **100 requests per second**, and cut **search latency nearly in half** on the same hardware.",
-        "Also shipped **Inboxkit**: automated domain, DNS and mailbox setup for cold email.",
+      summary: "Built Scout on my own, a web search API for LLMs and agents, and ran it in production. Also worked on Inboxkit, the cold email side.",
+      metrics: [
+        "100 req/s in production",
+        "13 Go and Python services",
+        "6 VPS, 31 containers",
+        "700 ms search p50, was 1,288 ms",
+        "5 s screenshot p95, was 25 s",
       ],
+      highlights: [
+        "Built **Scout** solo: an **AI native web search and knowledge API** for LLMs and agents, with its own crawler, index and hybrid retrieval.",
+        "Ran its production fleet: **13 Go and Python microservices** on **6 VPS** serving **100 requests per second**. The boxes are split by role and joined over a **WireGuard mesh**, with one Cloudflare fronted box taking public traffic.",
+        "Cut **search p50 from 1,288 ms to 700 ms** and **screenshot p95 from 25 s to 5 s** on the same hardware. Load tests showed the limits were container CPU quotas and a semaphore permit leak, not the machines.",
+        "Built our own corpus instead of renting an index. **Common Crawl** shards come from public S3 and go through **DuckDB**, are deduped in Redis, then land in **OpenSearch** for keywords and **Qdrant** for vectors. A reranker sorts the merged results.",
+        "Wrote a **5 tier fetch chain** for sites that block bots: plain HTTP, TLS fingerprint impersonation, a proxy pool, headless Chromium, then Puppeteer. It sits on a Postgres crawl frontier with Redis priority queues and circuit breakers.",
+        "Wrote the **batch engine** every async endpoint runs on. Redis Streams wakes the workers and Postgres holds the truth. Jobs use compare and set instead of locks, and a reaper picks up stuck ones.",
+        "Deploys run on **Dokploy**, with contract tests after each one and **Beszel** alerts going to Slack. I **debugged two production outages alone**: a 24 hour indexing stall and a crawl fleet wedge.",
+        "On **Inboxkit**, automated domain and DNS setup (**SPF, DKIM, DMARC**) over REST APIs and webhooks, plus a React dashboard for setting up mailboxes in bulk.",
+      ],
+      projects: [
+        { name: "Scout", description: "Search with live crawl, page extract, site maps and crawls, llms.txt, screenshots and company data, behind one API." },
+        { name: "Inboxkit", description: "Domain, DNS and mailbox setup for cold email, done by API." },
+      ],
+      techTags: ["Go", "Python", "gRPC", "Protobuf", "PostgreSQL", "Redis", "OpenSearch", "Qdrant", "DuckDB", "Common Crawl", "curl-cffi", "Puppeteer", "Docker", "Dokploy", "WireGuard", "Cloudflare", "k6", "Beszel", "React"],
     },
     {
       company: "Logicknots",
@@ -180,10 +209,22 @@ export const RESUME: ResumeData = {
       start: "Jul 2025",
       end: "Jan 2026",
       location: "Remote",
+      summary: "Joined as an intern and was promoted to SDE I. Led a canvas draw editor and a cross platform LMS app, and wrote the Go APIs behind them.",
       highlights: [
         "Promoted from Intern to **SDE I** for leading a **canvas based draw editor** and a **cross platform LMS app**.",
-        "Built the backend APIs and containerized the services for consistent deploys.",
+        "Wrote the editor's **Canvas rendering core** and its ruler, rectangle and guide tools, with the UI and editor state kept in sync in real time.",
+        "Built the LMS app in **React Native and Expo** from one shared codebase.",
+        "Shipped an **Expo interview app** for candidates. Questions play as audio, each spoken answer is recorded and uploaded, and candidates can reschedule and see results.",
+        "Built **Go APIs** with request validation, **rate limiting** and one place for error handling.",
+        "Managed app state with **TanStack Query**, Context and custom hooks, which kept data in sync and cut extra re-renders.",
+        "**Containerized the services with Docker**, so every environment deploys the same way.",
       ],
+      projects: [
+        { name: "Draw editor", description: "Canvas based editor in React with ruler, rectangle and guide tools." },
+        { name: "LMS app", description: "Cross platform learning app in React Native and Expo." },
+        { name: "Interview app", description: "Expo app for audio interviews: sign in, camera and mic checks, recorded answers, rescheduling." },
+      ],
+      techTags: ["React", "TypeScript", "Canvas API", "React Native", "Expo", "TanStack Query", "Go", "PostgreSQL", "Docker"],
     },
     {
       company: "SocialZone",
@@ -191,9 +232,13 @@ export const RESUME: ResumeData = {
       start: "Feb 2025",
       end: "May 2025",
       location: "Remote",
+      summary: "Freelance build of the company's website.",
       highlights: [
-        "Built the company's official website.",
+        "Built the company's **official website** in **React**, with **Tailwind CSS** and **Framer Motion** for the animation.",
+        "Kept pages fast with **lazy loading** and optimized assets.",
+        "Set up a small **design system** so new pages stay consistent.",
       ],
+      techTags: ["React", "Tailwind CSS", "Framer Motion"],
     },
   ],
 
@@ -302,7 +347,7 @@ export const RESUME: ResumeData = {
         { key: "live", label: "Live", href: "https://www.godraw.online/", icon: FaEarthAsia },
       ],
       highlights: [
-        "Free infinite collaborative whiteboard with AI built in.",
+        "Your AI-native visual workspace: an infinite, collaborative canvas with AI built in.",
       ],
     },
   ],
@@ -350,7 +395,7 @@ export const RESUME: ResumeData = {
       title: "Finalist, CompassionateThon",
       org: "IIT Madras",
       highlights: [
-        "Top 15 out of 7,000+ applicants (250 teams) for ideathon; product development + pitching.",
+        "Top 15 out of 7,000+ applicants (250 teams) for the ideathon. Built the product and pitched it.",
       ],
     },
     {

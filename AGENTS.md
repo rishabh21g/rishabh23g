@@ -20,5 +20,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 - Content lives in typed data files (`constants/*.ts`), not components. Before changing anything on the site, read `CONTENT.md` (file map, snippets, post workflow) or use the `portfolio-content` skill (`.claude/skills/portfolio-content/SKILL.md`).
 - The repo is public: blog posts (`content/writing/*.mdx`) and `GTM.MD` are gitignored and must never be committed. Contact email and Spotify URL come from env vars.
-- Never publish the private names listed in `PRIVATE.md` (git-ignored, local only; ask Rishabh if it is missing) or any client name, anywhere in the repo, site or commit messages. Facts only: no invented metrics.
+- Never publish the private names listed in `PRIVATE.md` (git-ignored and local only, ask Rishabh if it is missing) or any client name, anywhere in the repo, site or commit messages. Facts only: no invented metrics.
+- Write like a person, not a model: plain, specific, short sentences. No em dashes and no semicolons in any visible copy, posts or docs (use periods, commas or colons). Avoid filler like "leveraged", "seamless", "robust", "spearheaded".
 - Verify with `npx tsc --noEmit`, `npx eslint <touched paths>` and `npm run build`.

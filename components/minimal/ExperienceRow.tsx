@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { CaretDownIcon } from "@phosphor-icons/react";
 
@@ -14,9 +14,24 @@ export type ExperienceRowData = {
   location: string;
   start: string;
   end: string;
+  summary?: string;
   highlights: string[];
+  metrics: string[];
+  projects: { name: string; description: string }[];
   links: { label: string; href: string }[];
 };
+
+/** "100 req/s in production" → figure "100", label "req/s in production". Static: no count-up inside an accordion. */
+function Metric({ text }: { text: string }) {
+  const m = /^([~≈]?\d[\d,.]*\+?)\s+(.*)$/.exec(text);
+  if (!m) return <span className="text-exa-muted">{text}</span>;
+  return (
+    <>
+      <span className="font-mono font-semibold tabular-nums text-exa-ink">{m[1]}</span>{" "}
+      <span className="text-exa-muted">{m[2]}</span>
+    </>
+  );
+}
 
 function LiveDot() {
   return (
@@ -28,10 +43,20 @@ function LiveDot() {
 }
 
 /**
- * One role; the highlights expand on click/tap only (hover just nudges the chevron).
+ * One role; the details expand on click/tap only (hover just nudges the chevron).
  * The toggle covers the whole row header via a ::after overlay; job links sit above it.
+ * Expanded: summary, numbers, highlights, projects, then `stack` (TechChips rendered
+ * by the server component and passed in as a slot). Every block but highlights is optional.
  */
-export function ExperienceRow({ job, current }: { job: ExperienceRowData; current: boolean }) {
+export function ExperienceRow({
+  job,
+  current,
+  stack,
+}: {
+  job: ExperienceRowData;
+  current: boolean;
+  stack?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
   const panelId = useId();
@@ -93,16 +118,56 @@ export function ExperienceRow({ job, current }: { job: ExperienceRowData; curren
         className="overflow-hidden"
         inert={!open}
       >
-        <ul className="max-w-[720px] space-y-1 pt-2.5">
-          {job.highlights.map((h) => (
-            <li key={h} className="flex gap-2.5 text-[13.5px] leading-relaxed text-exa-muted">
-              <span aria-hidden className="mt-[0.75em] h-px w-2 shrink-0 bg-exa-muted/60" />
-              <span>
-                <Marked text={h} />
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="max-w-[720px] pt-2.5 pb-1">
+          {job.summary ? (
+            <p className="text-pretty text-[14px] leading-relaxed text-exa-ink/85">{job.summary}</p>
+          ) : null}
+
+          {job.metrics.length ? (
+            <ul
+              aria-label="Numbers"
+              className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 border-y border-exa-line py-2.5"
+            >
+              {job.metrics.map((m) => (
+                <li key={m} className="text-[12.5px] leading-snug">
+                  <Metric text={m} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          <ul className={cn("space-y-1", (job.summary || job.metrics.length > 0) && "mt-3")}>
+            {job.highlights.map((h) => (
+              <li key={h} className="flex gap-2.5 text-[13.5px] leading-relaxed text-exa-muted">
+                <span aria-hidden className="mt-[0.75em] h-px w-2 shrink-0 bg-exa-muted/60" />
+                <span>
+                  <Marked text={h} />
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          {job.projects.length ? (
+            <div className="mt-4">
+              <p className="exa-label mb-2">Projects</p>
+              <ul className="divide-y divide-exa-line border-y border-exa-line">
+                {job.projects.map((p) => (
+                  <li key={p.name} className="grid gap-x-4 gap-y-0.5 py-2 sm:grid-cols-[132px_1fr]">
+                    <span className="text-[13px] leading-relaxed text-exa-ink">{p.name}</span>
+                    <span className="text-[13px] leading-relaxed text-exa-muted">{p.description}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {stack ? (
+            <div className="mt-4">
+              <p className="exa-label mb-2">Stack</p>
+              {stack}
+            </div>
+          ) : null}
+        </div>
       </motion.div>
     </li>
   );

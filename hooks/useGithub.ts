@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ContributionCalendar } from "@/types/github";
 
-const CACHE_KEY = "github_streak_cache";
+const CACHE_KEY = "github_streak_cache_v2";
 const CACHE_TTL = 1000 * 60 * 60 * 24; // 24 hours in milliseconds
 
 export function useGithub(username: string) {

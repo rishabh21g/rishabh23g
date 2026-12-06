@@ -83,9 +83,9 @@ export const GTM_PROJECTS: GtmProject[] = [
   },
   {
     name: "Harvey",
-    meta: "Open source, MIT",
+    meta: "Open source by Ethan+, MIT · a tool I use",
     domain: "autonomous sales agent",
-    pitch: "Finds and scores businesses, writes 3-email sequences, and sends only after you approve. Runs on your Claude Code or Codex subscription.",
+    pitch: "An open-source agent I use for local-business outbound: finds and scores businesses, writes 3-email sequences, and sends only after approval, on a Claude Code or Codex subscription.",
     tags: ["Open source", "Claude Code", "Codex"],
     icon: SparkleIcon,
   },
@@ -100,7 +100,7 @@ export const GTM_PROJECTS: GtmProject[] = [
   {
     name: "LinkedIn SDR",
     domain: "local prospecting",
-    pitch: "Claude drafts each note; nothing is sent without approval, and always within daily safety limits.",
+    pitch: "Claude drafts each note. Nothing goes out without my approval, and it stays within daily safety limits.",
     tags: ["LinkedIn", "Claude", "Human approval"],
     icon: FlowArrowIcon,
   },

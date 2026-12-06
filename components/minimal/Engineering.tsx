@@ -1,16 +1,19 @@
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
+
 import {
   ENGINEERING_PRINCIPLES,
   ENGINEERING_STATS,
   ENGINEERING_STATS_CAPTION,
   ENGINEERING_SYSTEMS,
   type EngineeringStat,
+  type EngineeringSystem,
 } from "@/constants/ENGINEERING";
 import type { DiagramId } from "@/constants/DIAGRAMS";
 import { cn } from "@/lib/utils";
 import { LazyFlow } from "@/components/showcase/LazyFlow";
 import { Section } from "./Section";
 import { SubLabel } from "./SubLabel";
-import { SystemCard } from "./SystemCard";
+import { SystemList } from "./SystemCard";
 import { TechChip } from "./TechChip";
 import { Num } from "@/components/showcase/Num";
 
@@ -52,6 +55,138 @@ function StatsStrip() {
   );
 }
 
+/** Mono heading for one block of a case study. */
+function DetailHeading({ children }: { children: React.ReactNode }) {
+  return <h4 className="exa-label">{children}</h4>;
+}
+
+/** One block: heading, then content, with the same rhythm everywhere. */
+function DetailBlock({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex min-w-0 flex-col gap-2.5">
+      <DetailHeading>{title}</DetailHeading>
+      {children}
+    </section>
+  );
+}
+
+const ITEM = "flex gap-2.5 text-[13.5px] leading-relaxed text-exa-muted";
+const TICK = <span aria-hidden className="mt-[0.75em] h-px w-2 shrink-0 bg-exa-sky/70" />;
+
+/** The expanded case study. Server-rendered, shown by SystemCard when its card opens. */
+function SystemDetails({ system }: { system: EngineeringSystem }) {
+  // Name, role, dates and the live link are already in the card header above, so only the source link is new here.
+  const links = [system.repo ? { label: "Source", href: system.repo, sr: "Source code" } : null].filter(
+    (l): l is { label: string; href: string; sr: string } => l !== null,
+  );
+  const hasPair = system.architecture.length > 0 || system.decisions.length > 0;
+  const hasLower = system.hardProblems.length > 0 || system.timeline.length > 0;
+
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
+      <header className="flex flex-col gap-2 border-b border-exa-line pb-4">
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="exa-label">The problem</span>
+          {links.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/dl inline-flex items-center gap-0.5 rounded-[2px] text-exa-sky transition-colors hover:text-exa-ink"
+            >
+              <span className="sr-only">{l.sr}: </span>
+              {l.label}
+              <ArrowUpRightIcon
+                weight="light"
+                aria-hidden
+                className="size-3 transition-transform duration-200 ease-smooth-out group-hover/dl:-translate-y-px group-hover/dl:translate-x-px motion-reduce:transition-none"
+              />
+            </a>
+          ))}
+        </p>
+        <p className="max-w-[68ch] text-pretty text-[14px] leading-relaxed text-exa-ink/85">{system.problem}</p>
+      </header>
+
+      {system.results.length > 0 ? (
+        <DetailBlock title="Results">
+          <ul className="flex flex-wrap gap-1.5">
+            {system.results.map((r) => (
+              <li
+                key={r.label}
+                className="inline-flex items-baseline gap-1.5 rounded-[2px] border border-exa-line bg-exa-surface/60 px-2 py-1 text-[12px] leading-snug"
+              >
+                <span className="font-mono text-exa-ink">{r.value}</span>
+                <span className="text-exa-muted">{r.label}</span>
+              </li>
+            ))}
+          </ul>
+        </DetailBlock>
+      ) : null}
+
+      {hasPair ? (
+        <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-x-8">
+          {system.architecture.length > 0 ? (
+            <DetailBlock title="Architecture">
+              <ul className="flex flex-col gap-2">
+                {system.architecture.map((line) => (
+                  <li key={line} className={ITEM}>
+                    {TICK}
+                    <span className="min-w-0">{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </DetailBlock>
+          ) : null}
+          {system.decisions.length > 0 ? (
+            <DetailBlock title="Key decisions">
+              <ul className="flex flex-col gap-2">
+                {system.decisions.map((d) => (
+                  <li key={d.decision} className={ITEM}>
+                    {TICK}
+                    <span className="min-w-0">
+                      <span className="font-medium text-exa-ink">{d.decision}</span> {d.why}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </DetailBlock>
+          ) : null}
+        </div>
+      ) : null}
+
+      {hasLower ? (
+        <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-x-8">
+          {system.hardProblems.length > 0 ? (
+            <DetailBlock title="Hard problems">
+              <ul className="flex flex-col gap-3">
+                {system.hardProblems.map((p) => (
+                  <li key={p.problem} className="flex flex-col gap-1 border-l border-exa-line pl-3 text-[13.5px] leading-relaxed">
+                    <span className="text-exa-ink">{p.problem}</span>
+                    <span className="text-exa-muted">{p.solution}</span>
+                  </li>
+                ))}
+              </ul>
+            </DetailBlock>
+          ) : null}
+          {system.timeline.length > 0 ? (
+            <DetailBlock title="Timeline">
+              <ol className="flex flex-col gap-2">
+                {system.timeline.map((m) => (
+                  <li key={m.date + m.label} className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-baseline gap-3">
+                    <span className="font-mono text-[11px] tabular-nums text-exa-muted">{m.date}</span>
+                    <span className="text-[13.5px] leading-relaxed text-exa-ink/85">{m.label}</span>
+                  </li>
+                ))}
+              </ol>
+            </DetailBlock>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function Engineering() {
   return (
     <Section
@@ -60,24 +195,29 @@ export function Engineering() {
     >
       <StatsStrip />
 
-      <ul aria-label="Systems I've built" className="grid items-start gap-2.5 md:grid-cols-2">
-        {ENGINEERING_SYSTEMS.map(({ stack, ...system }) => {
+      <SystemList
+        label="Systems I've built"
+        items={ENGINEERING_SYSTEMS.map((system) => {
           const diagram = DIAGRAM_FOR[system.name];
-          return (
-            <SystemCard
-              key={system.name}
-              system={system}
-              defaultOpen={false}
-              diagram={diagram ? <LazyFlow id={diagram} /> : undefined}
-              stack={stack.map((t) => (
-                <li key={t}>
-                  <TechChip name={t} />
-                </li>
-              ))}
-            />
-          );
+          return {
+            system: {
+              name: system.name,
+              role: system.role,
+              period: system.period,
+              domain: system.domain,
+              href: system.href,
+              pitch: system.pitch,
+            },
+            details: <SystemDetails system={system} />,
+            diagram: diagram ? <LazyFlow id={diagram} /> : undefined,
+            stack: system.stack.map((t) => (
+              <li key={t}>
+                <TechChip name={t} />
+              </li>
+            )),
+          };
         })}
-      </ul>
+      />
 
       <div>
         <SubLabel>How I work</SubLabel>

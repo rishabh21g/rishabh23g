@@ -46,8 +46,8 @@ export function About({ hasWriting }: { hasWriting: boolean }) {
             <p>
               On the side, I co-founded <BioLink href="https://tryzen.co">Tryzen</BioLink>, LinkedIn outreach
               across many accounts with every reply in one inbox, and founded{" "}
-              <BioLink href="https://www.godraw.online/">GoDraw</BioLink>, a free collaborative whiteboard with AI
-              built in. It has 200+ active users and won 1st place at Hustlepreneurs, IIT Madras.
+              <BioLink href="https://www.godraw.online/">GoDraw</BioLink>, an AI-native visual workspace on an
+              infinite, collaborative canvas. It has 200+ active users and won 1st place at Hustlepreneurs, IIT Madras.
             </p>
             <p>
               Before that I built <BioLink href="https://enrich.so">Scout</BioLink> solo at Enrich Labs: a web

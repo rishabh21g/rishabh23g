@@ -45,7 +45,7 @@ export function VisitorCounter({ className }: { className?: string }) {
           <span aria-hidden>visits</span>
         </span>
       ) : (
-        <span key="placeholder" className="tabular-nums">— visits</span>
+        <span key="placeholder" className="tabular-nums">··· visits</span>
       )}
     </span>
   );

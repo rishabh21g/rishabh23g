@@ -92,15 +92,7 @@ export function Hero({ command }: { command?: React.ReactNode }) {
       {/* hero copy */}
       <div className="mx-auto grid w-full max-w-[920px] gap-6 px-4 pb-8 pt-7 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:items-end lg:gap-12">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 font-mono text-[11px] uppercase leading-none tracking-[0.08em] text-white/85">
-            <span className="relative inline-flex size-1.5" aria-hidden>
-              <span className="absolute inset-0 animate-ping rounded-full bg-exa-live opacity-75 motion-reduce:animate-none" />
-              <span className="relative size-1.5 rounded-full bg-exa-live" />
-            </span>
-            CTO · Stealth Startup
-          </p>
-
-          <h1 className="mt-5">
+          <h1>
             <span className="exa-serif block text-[40px] leading-[1.02] sm:text-[52px]">
               Hey, I&apos;m {name.split(" ")[0]}
               <span className="sr-only"> ({name})</span>
