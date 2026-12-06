@@ -144,7 +144,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
       { value: "15.8 s → 288 ms", label: "first frame after an edit at 5,000 objects" },
       { value: "21", label: "MCP tools" },
       { value: "6", label: "import formats, from Excalidraw to FigJam" },
-      { value: "850+", label: "commits across the app, API, site and admin" },
     ],
     stack: ["React", "Vite", "Canvas API", "Yjs", "y-websocket", "Fastify", "MongoDB", "LiveKit", "MCP", "Electron", "Next.js", "Vercel"],
   },
@@ -246,7 +245,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
     results: [
       { value: "1,860", label: "tests" },
       { value: "20", label: "decision records" },
-      { value: "35", label: "commits in a week" },
       { value: "3", label: "open place datasets" },
       { value: "3", label: "MCP tools" },
       { value: "30 days", label: "crawl and verify results reused" },
@@ -296,7 +294,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
       { value: "3", label: "routes read at once in a site crawl" },
       { value: "40", label: "viewports max in one full-page screenshot" },
       { value: "~1,200", label: "tokens in the brand brief for an LLM" },
-      { value: "23", label: "commits in 13 days" },
     ],
     stack: ["TypeScript", "React", "Vite", "Bun", "Puppeteer", "Next.js"],
   },
