@@ -294,7 +294,7 @@ export const RESUME: ResumeData = {
       progress: "In progress",
       metrics: ["200+ active users", "3k weekly visits"],
       links: [
-        { key: "live", label: "Live", href: "https://plus.godraw.app/", icon: FaEarthAsia },
+        { key: "live", label: "Live", href: "https://www.godraw.online/", icon: FaEarthAsia },
       ],
       highlights: [
         "Free infinite collaborative whiteboard with AI built in.",
