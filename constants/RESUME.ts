@@ -18,7 +18,7 @@ import { FaGolang } from "react-icons/fa6";
 import {
   SiNginx, SiPostgresql, SiRedis, SiFirebase, SiSocketdotio, SiExpo,
   SiOpensearch, SiMinio, SiK6, SiSlack, SiCloudflare, SiAnthropic,
-  SiMongodb, SiFastify, SiRazorpay, SiWireguard, SiPuppeteer, SiDuckdb, SiLivekit, SiResend
+  SiMongodb, SiFastify, SiRazorpay, SiWireguard, SiPuppeteer, SiDuckdb, SiLivekit, SiResend, SiTemporal
 } from "react-icons/si";
 import { TbApi, TbVector, TbWebhook, TbRocket, TbActivityHeartbeat, TbDatabaseSearch, TbBrowser, TbGhost, TbPlugConnected } from "react-icons/tb";
 
@@ -124,14 +124,14 @@ export type ResumeData = {
 export const RESUME: ResumeData = {
   basics: {
     name: "Rishabh Gupta",
-    headline: "Software Engineer, Backend and Infrastructure (Go, Python, TypeScript)",
+    headline: "CTO at a Stealth Startup, Backend and Infrastructure (Go, Python, TypeScript)",
     location: "Saket, New Delhi",
     email: "",
     handle: "rishabh21g",
     age: 23,
     avatarSrc: "/dp.jpeg",
     links: [
-      { key: "portfolio", label: "Portfolio", href: "https://rishabh.godraw.app/", icon: FiGlobe },
+      { key: "portfolio", label: "Portfolio", href: "https://www.rishabh.business/", icon: FiGlobe },
       { key: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/rishabh19g/", icon: FaLinkedin },
       { key: "github", label: "GitHub", href: "https://github.com/rishabh21g", icon: FaGithub },
       { key: "mail", label: "Mail", href: "mailto:", icon: FiMail },
@@ -141,14 +141,27 @@ export const RESUME: ResumeData = {
     ],
   },
 
-  summary: "Backend and infrastructure engineer working in Go, Python and TypeScript. I built Scout, an AI native web search and knowledge API with its own crawl fleet, its own index and hybrid lexical plus vector retrieval, and I run the production fleet behind it at Enrich Labs (enrich.so).",
+  summary: "CTO at a stealth startup, building an AI SDR for B2B outbound and inbound that earns replies, not spam. Backend and infrastructure engineer working in Go, Python and TypeScript. Before this I built Scout at Enrich Labs (enrich.so), an AI native web search and knowledge API with its own crawl fleet, its own index and hybrid lexical plus vector retrieval, and ran the production fleet behind it. I also founded GoDraw and co-founded Tryzen.",
 
   experience: [
+    {
+      company: "Stealth Startup",
+      role: "CTO",
+      start: "Nov 2026",
+      end: "Present",
+      location: "Remote",
+      highlights: [
+        "Building an **AI SDR for B2B outbound and inbound** that earns replies, not spam. It acts on **real buying signals** like hiring, funding, job changes and site visits, researches each lead, and writes emails where **every personal claim cites a source**. A validator blocks any draft that has none.",
+        "A **human SDR stays in the loop** for anything ambiguous, suppression and unsubscribes are enforced by services rather than the LLM, and the number we optimise is **cost per qualified meeting**, not send volume.",
+        "Own the architecture end to end: **Go microservices** for the API, sending, inbox, enrichment and signal connectors, **Python agents** for research, writing and guardrails behind one LLM gateway, **Temporal** workflows for sequences and replies, and **Postgres with row level security** publishing to **Redpanda** through an outbox.",
+      ],
+      techTags: ["Go", "Python", "TypeScript", "Next.js", "Temporal", "PostgreSQL", "Redpanda", "DuckDB", "LLM APIs (Claude/OpenAI)"]
+    },
     {
       company: "Enrich Labs / Inboxkit",
       role: "Fullstack Engineer",
       start: "May 2026",
-      end: "Present",
+      end: "Nov 2026",
       location: "Onsite - Gurgaon",
       links: [
         { key: "live", label: "enrich.so", href: "https://enrich.so", icon: FaEarthAsia },
@@ -158,7 +171,7 @@ export const RESUME: ResumeData = {
         "It serves **100 requests per second** in production and runs as **13 Go and Python microservices**: a crawler, a fetcher, a parser, an **embedder**, a **re ranker**, a lexical indexer, a vector indexer, a search API, and workers for extraction, screenshots and sitemaps. Every service has graceful shutdown, structured logging, health and metrics endpoints.",
         "Go and Python talk to each other over **gRPC with protobuf**. One set of proto files is the contract for every service, generated into both languages, so the ML side in Python and the serving side in Go stay in sync and calls stay typed and streaming friendly.",
         "Built our own corpus instead of renting an index. I pull **Common Crawl** data straight from their public **S3** buckets and process it with **DuckDB**, with **Redis** tracking shards and handling dedupe, then feed it through the embedder and both indexers so the corpus keeps growing. The re ranker sits on top of the hybrid results.",
-        "I own the production fleet. **6 VPS and 31 containers** split by plane, lexical index, vector index, serving, ML inference, crawl, and a Postgres and Redis spine, all joined over a **WireGuard mesh**. Datastores listen on the mesh only and a single Cloudflare fronted box takes public traffic.",
+        "Owned the production fleet. **6 VPS and 31 containers** split by plane, lexical index, vector index, serving, ML inference, crawl, and a Postgres and Redis spine, all joined over a **WireGuard mesh**. Datastores listen on the mesh only and a single Cloudflare fronted box takes public traffic.",
         "Deploys run on **Dokploy**, one Compose file per plane, each tracking main so a merge deploys itself. Scripted host bootstrap, per plane rollout, contract tests after every deploy, **k6** for load testing, and **Beszel** for fleet monitoring with a 30 alert baseline kept in version control and alerts routed to Slack.",
         "Wrote the batch engine every async product sits on. **Redis Streams** wakes the workers, **Postgres holds the source of truth**, compare and set instead of locks, at least once delivery with idempotent workers, and a reaper that sweeps stuck jobs.",
         "Built a **5 tier fetch chain** for anti bot sites: plain HTTP, TLS fingerprint impersonation, proxy pool, headless Chromium, then Puppeteer, on top of a Postgres backed crawl frontier with Redis priority queues, circuit breakers and a byte budget per tier.",
@@ -272,7 +285,7 @@ export const RESUME: ResumeData = {
   projects: [
     {
       name: "GoDraw",
-      subtitle: "Free Infinite Whiteboard (PWA)",
+      subtitle: "Free Infinite Whiteboard (PWA) · Founder",
       progress: "In progress",
       metrics: ["200+ active users", "3k weekly visits"],
       links: [
@@ -312,6 +325,37 @@ export const RESUME: ResumeData = {
         { name: "Nginx", icon: SiNginx },
         { name: "Dokploy", icon: TbRocket },
         { name: "REST API", icon: TbApi }
+      ],
+    },
+    {
+      name: "Tryzen",
+      subtitle: "LinkedIn Outreach at Scale · CTO & Co-founder",
+      progress: "In progress",
+      links: [
+        {
+          key: "live",
+          label: "Live",
+          href: "https://tryzen.co",
+          icon: FaEarthAsia,
+        },
+      ],
+      highlights: [
+        "Co-founded Tryzen and lead engineering as CTO. It runs **LinkedIn outreach across many accounts** from one place: rotate senders in one campaign, run **branching sequences** at a human pace, and answer every reply from a **single shared inbox**.",
+        "Built for agencies (one workspace per client, **white-label**), sales teams sharing accounts, and **AI SDR products** that need LinkedIn as a channel through the API, webhooks and an **MCP server**.",
+        "Our **own LinkedIn client** instead of a third party API: HTTP calls with **Chrome TLS impersonation**, a pinned real Chrome for UI only actions, and a dedicated proxy per account.",
+        "Durable per account workflows on **Temporal**, data in **MongoDB**, events through a **transactional outbox into Redpanda**, in a Next.js and Fastify TypeScript monorepo deployed on **Dokploy**.",
+      ],
+      stack: [
+        { name: "TypeScript", icon: BsTypescript },
+        { name: "Next.js", icon: SiNextdotjs },
+        { name: "Fastify", icon: SiFastify },
+        { name: "Temporal", icon: SiTemporal },
+        { name: "MongoDB", icon: SiMongodb },
+        { name: "Redpanda", icon: BiNetworkChart },
+        { name: "Patchright / Chrome", icon: TbBrowser },
+        { name: "MCP", icon: TbPlugConnected },
+        { name: "Docker", icon: FaDocker },
+        { name: "Dokploy", icon: TbRocket },
       ],
     },
   ],

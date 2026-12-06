@@ -1,6 +1,0 @@
-# Allow all crawlers
-User-agent: *
-Allow: /
-
-# Specify the path to your sitemap
-Sitemap: https://rishabh.godraw.app/sitemap.xml

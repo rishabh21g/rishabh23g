@@ -3,6 +3,26 @@ import { Geist_Mono ,Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { MotionConfig } from "framer-motion";
+import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_TITLE, SITE_URL } from "@/lib/site";
+import { RESUME } from "@/constants/RESUME";
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: RESUME.basics.name,
+  alternateName: RESUME.basics.handle,
+  url: SITE_URL,
+  image: `${SITE_URL}${RESUME.basics.avatarSrc ?? "/dp.jpeg"}`,
+  jobTitle: "CTO",
+  worksFor: { "@type": "Organization", name: "Stealth Startup" },
+  description: SITE_DESCRIPTION,
+  address: { "@type": "PostalAddress", addressLocality: "New Delhi", addressCountry: "IN" },
+  alumniOf: RESUME.education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.school })),
+  knowsAbout: SITE_KEYWORDS.slice(SITE_KEYWORDS.indexOf("AI SDR")),
+  sameAs: RESUME.basics.links
+    .filter((l) => ["linkedin", "github", "twitter", "instagram"].includes(l.key))
+    .map((l) => l.href),
+};
 
  const inter = Inter({
   subsets: ["latin"],
@@ -20,49 +40,52 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://rishabh.godraw.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Rishabh Gupta | Software Engineer",
+    default: SITE_TITLE,
     template: "%s | Rishabh Gupta",
   },
-  description: "Software Engineer | Trying to be a better one.",
-  keywords: [
-    "Rishabh Gupta",
-    "Software Engineer",
-    "Full Stack Developer",
-    "Next.js",
-    "React",
-    "Portfolio",
-    "Resume",
-    "Golang",
-    "Node.js",
-    "TypeScript",
-    "JavaScript",
-  ],
-  authors: [{ name: "Rishabh Gupta", url: "https://rishabh.godraw.app" }],
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  applicationName: "Rishabh Gupta Portfolio",
+  category: "technology",
+  authors: [{ name: "Rishabh Gupta", url: SITE_URL }],
   creator: "Rishabh Gupta",
+  publisher: "Rishabh Gupta",
+  alternates: {
+    canonical: "/",
+    types: {
+      "text/plain": [
+        { url: "/llms.txt", title: "llms.txt" },
+        { url: "/llms-full.txt", title: "llms-full.txt" },
+      ],
+    },
+  },
   openGraph: {
-    type: "website",
+    type: "profile",
     locale: "en_US",
-    url: "https://rishabh.godraw.app",
-    title: "Rishabh Gupta | Software Engineer",
-    description: "Software Engineer | Trying to be a better one.",
+    url: SITE_URL,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     siteName: "Rishabh Gupta Portfolio",
+    firstName: "Rishabh",
+    lastName: "Gupta",
+    username: "rishabh21g",
     images: [
       {
-        url: "og-image.png",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Rishabh Gupta - Software Engineer",
+        alt: "Rishabh Gupta, CTO and backend and infrastructure engineer",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Rishabh Gupta | Software Engineer",
-    description: "Software Engineer | Trying to be a better one.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     creator: "@rishabh21g",
-    images: ["og-image.png"],
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,
@@ -93,6 +116,12 @@ export default function RootLayout({
       )}
     >
       <body className="min-h-full flex flex-col dark theme-default">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <MotionConfig reducedMotion="user">
           {children}
         </MotionConfig>
