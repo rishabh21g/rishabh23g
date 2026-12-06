@@ -82,6 +82,12 @@ export default function Mobile() {
           <MobileGithubStreak />
         </motion.section>
 
+        <motion.section id="projects" className="scroll-mt-24" variants={item}>
+          <SectionShell sectionKey="projects">
+            <ProjectsSection resume={resume} />
+          </SectionShell>
+        </motion.section>
+
         <motion.section id="work" className="scroll-mt-24" variants={item}>
           <SectionShell sectionKey="work">
             <WorkSection resume={resume} />
@@ -91,12 +97,6 @@ export default function Mobile() {
         <motion.section id="skills" className="scroll-mt-24" variants={item}>
           <SectionShell sectionKey="skills">
             <StackSection resume={resume} />
-          </SectionShell>
-        </motion.section>
-
-        <motion.section id="projects" className="scroll-mt-24" variants={item}>
-          <SectionShell sectionKey="projects">
-            <ProjectsSection resume={resume} />
           </SectionShell>
         </motion.section>
 

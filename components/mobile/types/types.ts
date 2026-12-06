@@ -3,8 +3,8 @@ export type SectionId = "home" | "work" | "skills" | "projects" | "education";
 
 export const SECTIONS: Array<{ id: SectionId; label: string; menuBarLabel: string }> = [
   { id: "home", label: "Home", menuBarLabel: "Home" },
+  { id: "projects", label: "Founded", menuBarLabel: "Founded" },
   { id: "work", label: "Work", menuBarLabel: "Experience" },
   { id: "skills", label: "Skills", menuBarLabel: "Skills" },
-  { id: "projects", label: "Founded", menuBarLabel: "Founded" },
   { id: "education", label: "More", menuBarLabel: "Education" },
 ];

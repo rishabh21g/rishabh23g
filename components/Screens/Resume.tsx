@@ -231,38 +231,13 @@ export default function Resume() {
 
       <div className="mt-5 h-px w-full bg-border/30" />
 
-      {/* Skills */}
+      {/* Projects */}
       <div className="mt-6">
-        <SectionLabel>Skills</SectionLabel>
+        <SectionLabel>Founded</SectionLabel>
 
-        <div className="mt-4 space-y-3">
-          {[
-            { label: "Languages", items: skills.languages },
-            { label: "Libraries / Frameworks", items: skills.librariesFrameworks },
-            { label: "Data / Infra", items: skills.database },
-            { label: "Tools / OS", items: skills.toolsOS },
-            { label: "Theoretical", items: skills.theoretical },
-          ].map((row) => (
-            <div
-              key={row.label}
-              className="grid grid-cols-[160px_1fr] gap-x-6 gap-y-2 items-start"
-            >
-              <div className="text-xs text-muted-foreground/60">{row.label}</div>
-              <div className="flex flex-wrap gap-2">
-                {row.items.map((s) =>
-                  typeof s === "string" ? (
-                    <Chip key={s}>{s}</Chip>
-                  ) : (
-                    <Chip key={s.name}>
-                      <span className="flex items-center gap-1.5">
-                        <s.icon className="h-3 w-3" />
-                        {s.name}
-                      </span>
-                    </Chip>
-                  )
-                )}
-              </div>
-            </div>
+        <div className="mt-4 space-y-6">
+          {projects.map((p) => (
+            <ProjectBlock key={p.name} project={p} />
           ))}
         </div>
       </div>
@@ -321,13 +296,38 @@ export default function Resume() {
 
       <div className="mt-7 h-px w-full bg-border/30" />
 
-      {/* Projects */}
+      {/* Skills */}
       <div className="mt-6">
-        <SectionLabel>Founded</SectionLabel>
+        <SectionLabel>Skills</SectionLabel>
 
-        <div className="mt-4 space-y-6">
-          {projects.map((p) => (
-            <ProjectBlock key={p.name} project={p} />
+        <div className="mt-4 space-y-3">
+          {[
+            { label: "Languages", items: skills.languages },
+            { label: "Libraries / Frameworks", items: skills.librariesFrameworks },
+            { label: "Data / Infra", items: skills.database },
+            { label: "Tools / OS", items: skills.toolsOS },
+            { label: "Theoretical", items: skills.theoretical },
+          ].map((row) => (
+            <div
+              key={row.label}
+              className="grid grid-cols-[160px_1fr] gap-x-6 gap-y-2 items-start"
+            >
+              <div className="text-xs text-muted-foreground/60">{row.label}</div>
+              <div className="flex flex-wrap gap-2">
+                {row.items.map((s) =>
+                  typeof s === "string" ? (
+                    <Chip key={s}>{s}</Chip>
+                  ) : (
+                    <Chip key={s.name}>
+                      <span className="flex items-center gap-1.5">
+                        <s.icon className="h-3 w-3" />
+                        {s.name}
+                      </span>
+                    </Chip>
+                  )
+                )}
+              </div>
+            </div>
           ))}
         </div>
       </div>
