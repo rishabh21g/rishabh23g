@@ -1,92 +1,32 @@
-# Contributing to macOS-Portfolio
+# Contributing
 
-First off, thank you for considering contributing to macOS-Portfolio. It's people like you that make the open source community such a great community!
+This is Rishabh Gupta's personal portfolio ([rishabh.business](https://www.rishabh.business)). Bug reports and small fixes are welcome; content changes are made by the owner.
 
-## How Can I Contribute?
+## Setup
 
-There are many ways you can contribute to this project. Here are a few ideas:
+Requires Node.js 22+ and npm.
 
-- **Reporting Bugs**: If you find a bug, please open an issue and let us know. Make sure to include as much information as possible, including steps to reproduce the bug.
-- **Suggesting Enhancements**: If you have an idea for a new feature or an improvement to an existing one, please open an issue to discuss it.
-- **Pull Requests**: If you've fixed a bug or implemented a new feature, you can submit a pull request.
+```bash
+git clone https://github.com/rishabh21g/rishabh23g.git
+cd rishabh23g
+npm install
+npm run dev
+```
 
-## Setting Up Your Development Environment
+The site builds and runs without any env vars. Without `NEXT_PUBLIC_CONTACT_EMAIL` the contact buttons are hidden, and without `REDIS_URL` the visitor counter API returns an error (the page still renders). Blog posts are not in this repo, so `/writing` is empty in a fresh clone.
 
-To get started with development, you'll need to have [Node.js](https://nodejs.org/en/) (v18 or later) and [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/) installed on your machine.
+## Before opening a PR
 
-1.  **Fork the repository**
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```
 
-    Fork this repository by clicking on the "Fork" button on the top right corner of this page.
+- Keep the design system: `exa-*` color tokens only (they switch for dark mode), no Tailwind `dark:` variants, and respect reduced motion. See the UI rules in [CONTENT.md](./CONTENT.md).
+- The old desktop site under `components/legacy`, `components/desktop`, `components/mobile`, `components/Screens` and `components/widgets` (served at `/classic`) is kept as is. Please don't refactor it.
+- Read `AGENTS.md` first: this project uses a Next.js version with breaking changes, and its docs ship in `node_modules/next/dist/docs/`.
 
-2.  **Clone the repository**
+## Reporting bugs
 
-    ```bash
-    git clone https://github.com/<YOUR_GITHUB_USERNAME>/macOS-Portfolio.git
-    ```
-
-3.  **Navigate to the project directory**
-
-    ```bash
-    cd macOS-Portfolio
-    ```
-
-4.  **Install dependencies**
-
-    ```bash
-    npm install
-    # or
-    yarn install
-    ```
-
-5.  **Set up environment variables**
-
-    Create a `.env.local` file in the root of your project and add the following environment variables:
-
-    ```
-    REDIS_URL=<YOUR_REDIS_URL>
-    REDIS_PASSWORD=<YOUR_REDIS_PASSWORD>
-    ```
-
-    You can get these credentials from [Upstash](https://upstash.com/) or any other Redis provider.
-
-6.  **Run the development server**
-
-    ```bash
-    npm run dev
-    # or
-    yarn dev
-    ```
-
-    Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-## Submitting a Pull Request
-
-When you're ready to submit a pull request, please make sure to follow these steps:
-
-1.  **Create a new branch** for your feature or bug fix.
-
-    ```bash
-    git checkout -b feature/your-feature-name
-    ```
-
-2.  **Make your changes** and commit them with a descriptive commit message.
-
-    ```bash
-    git commit -m "Add your descriptive commit message"
-    ```
-
-3.  **Push your changes** to your forked repository.
-
-    ```bash
-    git push origin feature/your-feature-name
-    ```
-
-4.  **Open a pull request** to the `main` branch of the original repository.
-
-Please make sure your pull request follows these guidelines:
-
--   **Keep it focused**: Each pull request should address a single issue or feature.
--   **Write a good description**: Explain the changes you've made and why you've made them.
--   **Follow the coding style**: Make sure your code follows the existing coding style and conventions.
-
-Thank you for your contribution!
+Open an issue with the page, browser, theme (light/dark) and steps to reproduce.

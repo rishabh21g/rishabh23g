@@ -1,0 +1,362 @@
+/*
+ * Fumadocs UI styles for /writing only.
+ *
+ * Imported by app/writing/layout.tsx and processed as its own Tailwind entry.
+ * We deliberately do NOT import `fumadocs-ui/css/{neutral,preset}.css`:
+ *   - lib/base.css sets `body { background; color }` and `* { border-color }`,
+ *   - lib/shiki.css + default-colors.css key dark styles off `.dark`, which the
+ *     root layout puts on <body> for the classic desktop,
+ *   - preset.css redefines the `dark` variant for the whole app.
+ * React keeps stylesheets mounted after client navigation, so anything here can
+ * leak into `/` or `/classic`. This file therefore only emits:
+ *   1. utilities for the Fumadocs components the posts use (no preflight),
+ *   2. light `--color-fd-*` tokens (nothing outside Fumadocs reads them),
+ *   3. styles scoped to `.exa-writing` / `.exa-prose`.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+/* Only scan the Fumadocs components we render; our own markup is covered by globals.css. */
+@source "../../node_modules/fumadocs-ui/dist/components/{callout,card,steps,tabs,codeblock,heading}.js";
+@source "../../node_modules/fumadocs-ui/dist/components/ui/{button,tabs}.js";
+@source "../../node_modules/fumadocs-ui/dist/mdx.js";
+
+/* Mirror globals.css tokens so utilities emitted by both files are identical. */
+@theme inline {
+  --font-heading: "Inter", sans-serif;
+  --font-mono: "Geist Mono", monospace;
+  --font-sans: "Geist Mono", monospace;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Posts are always light: Fumadocs' `dark:` classes must never match the body's `.dark`. */
+@custom-variant dark (&:where(.fd-never-dark *));
+
+/* Light Fumadocs palette in Exa colors. `static` because callouts read
+   `--color-fd-<type>` from an inline style, which Tailwind can't detect. */
+@theme static {
+  --color-fd-background: var(--exa-paper);
+  --color-fd-foreground: var(--exa-ink);
+  --color-fd-muted: var(--exa-surface);
+  --color-fd-muted-foreground: var(--exa-muted);
+  --color-fd-popover: var(--exa-paper);
+  --color-fd-popover-foreground: var(--exa-ink);
+  --color-fd-card: var(--exa-paper);
+  --color-fd-card-foreground: var(--exa-ink);
+  --color-fd-border: var(--exa-line);
+  --color-fd-primary: var(--exa-sky);
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: var(--exa-surface);
+  --color-fd-secondary-foreground: var(--exa-ink);
+  --color-fd-accent: var(--exa-surface);
+  --color-fd-accent-foreground: var(--exa-ink);
+  --color-fd-ring: var(--exa-sky);
+  --color-fd-overlay: rgb(0 0 0 / 0.2);
+  --color-fd-info: var(--exa-sky);
+  --color-fd-warning: #fa5d19;
+  --color-fd-error: #d92d20;
+  --color-fd-success: #12805c;
+  --color-fd-idea: #fa5d19;
+  --color-fd-diff-remove: rgb(217 45 32 / 0.08);
+  --color-fd-diff-remove-symbol: #d92d20;
+  --color-fd-diff-add: rgb(18 128 92 / 0.08);
+  --color-fd-diff-add-symbol: #12805c;
+}
+
+/* Fumadocs utilities, restyled: a hairline rail with square mono counters. */
+@utility fd-steps {
+  counter-reset: step;
+  position: relative;
+  margin-block: 2.5rem;
+  margin-left: 14px;
+  padding-left: 34px;
+  border-left: 1px solid var(--exa-line);
+}
+
+@utility fd-step {
+  position: relative;
+  &:not(:first-child) {
+    margin-top: 2.25rem;
+  }
+  &::before {
+    content: counter(step, decimal-leading-zero);
+    counter-increment: step;
+    position: absolute;
+    top: 0;
+    left: -49px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--exa-line);
+    border-radius: 2px;
+    background: var(--exa-paper);
+    color: var(--exa-sky);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+}
+
+@utility prose-no-margin {
+  & > :first-child {
+    margin-top: 0;
+  }
+  & > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+@utility fd-scroll-container {
+  &::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 2px;
+    background: var(--exa-line);
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Article scope                                                       */
+/* ------------------------------------------------------------------ */
+
+/* The root layout's `* { border-color: var(--border) }` follows the inherited
+   variable, so resetting it here turns every hairline inside posts light. */
+.exa-writing {
+  --border: var(--exa-line);
+  --ring: var(--exa-sky);
+}
+
+@layer components {
+  .exa-prose {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--exa-ink);
+  }
+
+  .exa-prose :where(p, ul, ol, blockquote, table):not(:where(.not-prose, .not-prose *)) {
+    margin-block: 1.15em;
+  }
+
+  .exa-prose > :first-child {
+    margin-top: 0;
+  }
+
+  .exa-prose :where(h2):not(:where(.not-prose, .not-prose *)) {
+    margin: 2.4em 0 0.5em;
+    font-family: var(--font-instrument), Georgia, serif;
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--exa-ink);
+  }
+
+  .exa-prose :where(h3):not(:where(.not-prose, .not-prose *)) {
+    margin: 2em 0 0.4em;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--exa-ink);
+  }
+
+  .exa-prose :where(h4):not(:where(.not-prose, .not-prose *)) {
+    margin: 1.6em 0 0.4em;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--exa-ink);
+  }
+
+  .exa-prose :where(strong):not(:where(.not-prose *)) {
+    font-weight: 600;
+    color: var(--exa-ink);
+  }
+
+  .exa-prose :where(a):not(:where([data-card], .not-prose *)) {
+    color: var(--exa-sky);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: rgb(24 24 235 / 0.35);
+    transition: text-decoration-color 0.2s;
+  }
+
+  .exa-prose :where(a):not(:where([data-card], .not-prose *)):hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Lists: short hairline dashes instead of bullets, mono numerals for ordered lists. */
+  .exa-prose :where(ul):not(:where(.not-prose, .not-prose *)) {
+    list-style: none;
+    padding-left: 1.25em;
+  }
+
+  .exa-prose :where(ul > li):not(:where(.not-prose *)) {
+    position: relative;
+  }
+
+  .exa-prose :where(ul > li):not(:where(.not-prose *))::before {
+    content: "";
+    position: absolute;
+    left: -1.25em;
+    top: 0.85em;
+    width: 0.6em;
+    height: 1px;
+    background: var(--exa-muted);
+  }
+
+  .exa-prose :where(ol):not(:where(.not-prose, .not-prose *)) {
+    list-style: decimal-leading-zero;
+    padding-left: 2em;
+  }
+
+  .exa-prose :where(ol > li):not(:where(.not-prose *))::marker {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--exa-sky);
+  }
+
+  .exa-prose :where(li + li):not(:where(.not-prose *)) {
+    margin-top: 0.3em;
+  }
+
+  .exa-prose :where(li > ul, li > ol):not(:where(.not-prose *)) {
+    margin-block: 0.3em;
+  }
+
+  .exa-prose :where(blockquote):not(:where(.not-prose, .not-prose *)) {
+    border-left: 2px solid var(--exa-sky);
+    padding-left: 1em;
+    font-family: var(--font-instrument), Georgia, serif;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--exa-ink);
+  }
+
+  .exa-prose :where(hr):not(:where(.not-prose *)) {
+    margin-block: 2.5em;
+    border: 0;
+    border-top: 1px solid var(--exa-line);
+  }
+
+  /* inline code (code blocks are figures marked .not-prose by Fumadocs) */
+  .exa-prose :where(code):not(:where(pre code, .not-prose *)) {
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--exa-line);
+    border-radius: 2px;
+    background: var(--exa-surface);
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.82em;
+    color: var(--exa-ink);
+    /* long DNS / DMARC / URL strings wrap instead of widening the page on phones */
+    overflow-wrap: anywhere;
+  }
+
+  /* Plain (non-Fumadocs) code blocks scroll sideways inside themselves. */
+  .exa-prose :where(pre):not(:where(.not-prose *)) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Fumadocs code blocks already scroll in their own viewport; never let the figure grow past the column. */
+  .exa-prose :where(figure) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .exa-prose :where(table):not(:where(.not-prose *)) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  .exa-prose :where(th, td):not(:where(.not-prose *)) {
+    padding: 0.55em 0.75em;
+    border-bottom: 1px solid var(--exa-line);
+    text-align: left;
+  }
+
+  .exa-prose :where(th):not(:where(.not-prose *)) {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--exa-muted);
+  }
+
+  /* Callout description inherits the body size, not Fumadocs' text-sm. */
+  .exa-prose .exa-callout p {
+    margin-block: 0.4em;
+  }
+
+}
+
+/* Unlayered on purpose: these override utility classes inside Fumadocs components
+   that can't be changed through props. */
+
+/* Card icon tile (Fumadocs renders it with a shadow, rounded-lg and muted fill). */
+.exa-prose .exa-card > .shadow-md {
+  box-shadow: none;
+  border-radius: 2px;
+  background: var(--exa-paper);
+  color: var(--exa-sky);
+}
+
+/* Syntax colors: light theme only, whatever the body's theme class says. */
+.exa-prose .shiki code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+}
+
+.exa-prose .shiki .line {
+  padding-inline: 16px;
+}
+
+/* Card title: Fumadocs sets text-sm; posts read better a step up. */
+.exa-prose .exa-card > h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--exa-ink);
+}
+
+.exa-prose .exa-card > h3 + p,
+.exa-prose .exa-card > div:last-child {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Tab panels and in-tab code blocks: square corners like everything else. */
+.exa-prose .exa-tabs [role="tabpanel"],
+.exa-prose .exa-tabs figure {
+  border-radius: 2px;
+}
+
+/* Dark mode for posts: swap Shiki to its dark palette */
+:root[data-exa-theme="dark"] .exa-prose .shiki code span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-exa-theme="light"]) .exa-prose .shiki code span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+  }
+}

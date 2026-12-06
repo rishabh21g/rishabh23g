@@ -1,0 +1,251 @@
+/* Styles for FlowDiagram. Loaded only with the lazy diagram chunk.
+   Every colour is an --exa-* token, so the diagram follows the page theme. */
+
+.root {
+  --xy-background-color: transparent;
+  --xy-node-border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid var(--exa-line);
+  border-radius: 2px;
+  background: var(--exa-paper);
+  color: var(--exa-ink);
+}
+
+/* Canvas chrome: no default node frame, a quiet focus ring. */
+.root :global(.react-flow__node) {
+  cursor: default;
+  border-radius: 2px;
+}
+.root :global(.react-flow__node.draggable) {
+  cursor: grab;
+}
+.root :global(.react-flow__node.dragging) {
+  cursor: grabbing;
+}
+.root :global(.react-flow__node:focus-visible) {
+  outline: 1.5px solid var(--exa-sky);
+  outline-offset: 3px;
+}
+.root :global(.react-flow__node:focus:not(:focus-visible)) {
+  outline: none;
+}
+
+/* React Flow's attribution link, kept but quiet */
+.root :global(.react-flow__attribution) {
+  margin: 0 4px 2px 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 9px;
+  opacity: 0.55;
+}
+.root :global(.react-flow__attribution a) {
+  color: var(--exa-muted);
+}
+
+/* ---------- nodes ---------- */
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--exa-line);
+  border-radius: 2px;
+  background: var(--exa-paper);
+  text-align: center;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease,
+    background-color 160ms ease,
+    opacity 200ms ease;
+}
+
+.label {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--exa-ink);
+  transition: color 160ms ease;
+}
+
+.sub {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--exa-muted);
+}
+
+/* store: databases and event logs read as filled */
+.store {
+  background: var(--exa-surface);
+}
+
+/* external: the edge of the system */
+.external {
+  border-style: dashed;
+}
+
+/* band: covers everything beside it */
+.band {
+  flex-direction: row;
+  gap: 10px;
+  border-style: dashed;
+  background: transparent;
+}
+.bandVertical {
+  flex-direction: column;
+  padding: 10px 6px;
+}
+.bandVertical .label,
+.bandVertical .sub {
+  writing-mode: vertical-rl;
+}
+
+.hot {
+  border-color: var(--exa-fire);
+  border-style: solid;
+}
+.hot .label {
+  color: var(--exa-fire);
+}
+
+.dim {
+  opacity: 0.38;
+}
+
+/* Handles exist for routing only; nothing can be connected. */
+.handle {
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- tooltip ---------- */
+
+.tip {
+  max-width: 260px;
+  width: max-content;
+  padding: 6px 9px;
+  border-radius: 2px;
+  background: var(--exa-ink);
+  color: var(--exa-paper);
+  font-size: 12px;
+  line-height: 1.4;
+  animation: tip-in 140ms ease-out;
+  pointer-events: none;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+/* ---------- edges ---------- */
+
+.track {
+  fill: none;
+  stroke: var(--exa-line);
+  stroke-width: 1;
+  transition: stroke 160ms ease, opacity 200ms ease;
+}
+
+/* the moving dashes: they travel from source to target */
+.dash {
+  fill: none;
+  stroke: var(--exa-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 7;
+  animation: flow 1.4s linear infinite;
+  transition: stroke 160ms ease, opacity 200ms ease;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.feedback .dash {
+  stroke-dasharray: 8 6;
+  animation-duration: 2.4s;
+}
+@keyframes flow-feedback {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+.feedback .dash {
+  animation-name: flow-feedback;
+}
+
+.edgeHot .track {
+  stroke: color-mix(in oklab, var(--exa-fire) 35%, transparent);
+}
+.edgeHot .dash {
+  stroke: var(--exa-fire);
+  animation-duration: 0.9s;
+}
+
+.edgeDim .track,
+.edgeDim .dash {
+  opacity: 0.35;
+}
+
+.edgeLabel {
+  position: absolute;
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: var(--exa-paper);
+  color: var(--exa-muted);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+/* ---------- reset button ---------- */
+
+.reset {
+  padding: 4px 8px;
+  border: 1px solid var(--exa-line);
+  border-radius: 2px;
+  background: var(--exa-paper);
+  color: var(--exa-muted);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+.reset:hover,
+.reset:focus-visible {
+  color: var(--exa-ink);
+  border-color: var(--exa-ink);
+}
+.reset:focus-visible {
+  outline: 1.5px solid var(--exa-sky);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash,
+  .tip {
+    animation: none;
+  }
+  .chip,
+  .label,
+  .track,
+  .dash {
+    transition: none;
+  }
+}

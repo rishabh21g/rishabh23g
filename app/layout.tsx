@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono ,Inter } from "next/font/google";
+import { Geist_Mono, Inter, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { MotionConfig } from "framer-motion";
@@ -12,7 +12,7 @@ const personJsonLd = {
   name: RESUME.basics.name,
   alternateName: RESUME.basics.handle,
   url: SITE_URL,
-  image: `${SITE_URL}${RESUME.basics.avatarSrc ?? "/dp.jpeg"}`,
+  image: `${SITE_URL}/avatar.jpg`,
   jobTitle: "CTO",
   worksFor: { "@type": "Organization", name: "Stealth Startup" },
   description: SITE_DESCRIPTION,
@@ -28,6 +28,15 @@ const personJsonLd = {
   subsets: ["latin"],
   variable: "--font-heading",
   weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+// Editorial serif for the minimal (Exa-style) home page; italics are the "cursive" accent
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -71,21 +80,12 @@ export const metadata: Metadata = {
     firstName: "Rishabh",
     lastName: "Gupta",
     username: "rishabh21g",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Rishabh Gupta, CTO and backend and infrastructure engineer",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     creator: "@rishabh21g",
-    images: ["/og-image.png"],
   },
   robots: {
     index: true,
@@ -108,14 +108,23 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={cn(
         "h-full antialiased",
         inter.variable,       // Inject Inter CSS variable
         geistMono.variable,   // Inject Geist Mono CSS variable
+        instrumentSerif.variable, // Inject Instrument Serif CSS variable
         "font-sans"           // Ensures your globally defined sans font is the default
       )}
     >
       <body className="min-h-full flex flex-col dark theme-default">
+        {/* Minimal page theme: apply the stored light/dark choice before first paint (no flash).
+            Uses its own attribute so the classic site's `.dark` theme on <body> is unaffected. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("exa-theme");if(t==="dark"||t==="light")document.documentElement.dataset.exaTheme=t}catch(e){}`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

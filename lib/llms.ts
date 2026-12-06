@@ -1,5 +1,6 @@
 import { RESUME, type ResumeProject } from "@/constants/RESUME";
 import { SITE_URL } from "@/lib/site";
+import { getWritingFeed } from "@/lib/writing";
 
 const { basics, summary, experience, projects, education, achievements, skills } = RESUME;
 
@@ -12,6 +13,21 @@ function projectHeading(p: ResumeProject) {
   return `### ${p.name}${p.subtitle ? ` (${p.subtitle})` : ""}`;
 }
 
+/** "## Writing" list: in-repo posts and external pieces. Empty (no heading) when there are none. */
+function writingSection() {
+  const items = getWritingFeed();
+  if (!items.length) return [];
+  return [
+    "## Writing",
+    "",
+    ...items.map((i) => {
+      const url = i.href.startsWith("/") ? `${SITE_URL}${i.href}` : i.href;
+      return `- [${i.title}](${url}) (${i.date}): ${i.summary}`;
+    }),
+    "",
+  ];
+}
+
 function header() {
   return [
     `# ${basics.name}`,
@@ -22,7 +38,8 @@ function header() {
     "",
     "## Links",
     "",
-    `- [Portfolio](${SITE_URL}): interactive desktop style portfolio`,
+    `- [Portfolio](${SITE_URL}): minimal single page portfolio and resume`,
+    `- [Classic portfolio](${SITE_URL}/classic): interactive desktop style portfolio`,
     `- [Full profile for LLMs](${SITE_URL}/llms-full.txt): every role, project and highlight in one file`,
     ...basics.links
       .filter((l) => l.key !== "portfolio")
@@ -50,6 +67,7 @@ export function buildLlmsTxt() {
       return `- **${name}**${p.subtitle ? ` (${p.subtitle})` : ""}: ${p.highlights[0].replace(/\*\*/g, "")}`;
     }),
     "",
+    ...writingSection(),
     "## Education",
     "",
     ...education.map((e) => `- ${e.degree}, ${e.school} (${e.start} to ${e.end})`),
@@ -87,6 +105,7 @@ export function buildLlmsFullTxt() {
       ...(p.stack?.length ? ["", `Stack: ${p.stack.map((s) => s.name).join(", ")}`] : []),
       "",
     ]),
+    ...writingSection(),
     "## Skills",
     "",
     skillLine("Languages", skills.languages),

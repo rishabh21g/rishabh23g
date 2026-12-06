@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# private writing: posts and their sources are kept out of the public repo
+/content/writing/*
+!/content/writing/.gitkeep
+/GTM.MD
+
+# fumadocs-mdx output: regenerated on dev/build (and by `npx fumadocs-mdx`); it imports the private posts above
+/.source/
+
+# private notes: names that must never be published (read by agents locally)
+/PRIVATE.md

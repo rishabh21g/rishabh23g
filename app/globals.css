@@ -330,7 +330,235 @@
 
   html::-webkit-scrollbar,
   body::-webkit-scrollbar {
-    display: none;  
-    scroll-behavior: smooth;            /* Chromium/Safari */
+    display: none;              /* Chromium/Safari */
   }
 }
+/* ------------------------------------------------------------------ */
+/* Minimal home page (Exa design language). Everything is scoped to    */
+/* the .exa wrapper so the classic desktop theme on <body> is untouched. */
+/* ------------------------------------------------------------------ */
+/* Runtime theme tokens. Light by default; dark via [data-exa-theme="dark"] on <html>
+   (set before paint by the script in app/layout.tsx) or the OS setting when no choice is stored. */
+:root {
+  --exa-sky-deep: #00046a;
+  --exa-sky: #1818eb;
+  --exa-hero-from: #00046a;
+  --exa-hero-to: #1818eb;
+  --exa-paper: #ffffff;
+  --exa-surface: #f5f5f5;
+  --exa-line: #e5e5e5;
+  --exa-ink: #0a0a0a;
+  --exa-muted: #787572;
+  --exa-live: #83ff89;
+  --exa-fire: #fa5d19;
+}
+:root[data-exa-theme="dark"] {
+  --exa-sky: #8b93ff;          /* lighter accent so blue text/links stay legible on dark paper */
+  --exa-hero-from: #00011f;    /* night sky */
+  --exa-hero-to: #0b0b8f;
+  --exa-paper: #0a0a0c;
+  --exa-surface: #141417;
+  --exa-line: #232328;
+  --exa-ink: #ededee;
+  --exa-muted: #8f8d8a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-exa-theme="light"]) {
+    --exa-sky: #8b93ff;
+    --exa-hero-from: #00011f;
+    --exa-hero-to: #0b0b8f;
+    --exa-paper: #0a0a0c;
+    --exa-surface: #141417;
+    --exa-line: #232328;
+    --exa-ink: #ededee;
+    --exa-muted: #8f8d8a;
+  }
+}
+
+@theme inline {
+  --color-exa-sky-deep: var(--exa-sky-deep);
+  --color-exa-sky: var(--exa-sky);
+  --color-exa-hero-from: var(--exa-hero-from);
+  --color-exa-hero-to: var(--exa-hero-to);
+  --color-exa-paper: var(--exa-paper);
+  --color-exa-surface: var(--exa-surface);
+  --color-exa-line: var(--exa-line);
+  --color-exa-ink: var(--exa-ink);
+  --color-exa-muted: var(--exa-muted);
+  --color-exa-live: var(--exa-live);
+  --color-exa-fire: var(--exa-fire);
+}
+
+@theme inline {
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-body: var(--font-heading), system-ui, sans-serif;
+  --font-label: var(--font-mono), ui-monospace, monospace;
+  --ease-smooth-out: cubic-bezier(.22,1,.36,1);
+}
+
+@layer components {
+  .exa {
+    background: var(--color-exa-paper);
+    color: var(--color-exa-ink);
+    color-scheme: light;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    font-family: var(--font-heading), system-ui, sans-serif;
+    user-select: text;
+    -webkit-font-smoothing: antialiased;
+  }
+  .exa ::selection {
+    background: var(--color-exa-sky);
+    color: #fff;
+  }
+  /* mono eyebrow label, e.g. "01 — FOUNDED" */
+  .exa-label {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-exa-muted);
+  }
+  /* editorial serif heading */
+  .exa-serif {
+    font-family: var(--font-instrument), Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  /* underline that draws left → right on hover */
+  .exa-link {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .exa-link:hover,
+  .exa-link:focus-visible {
+    background-size: 100% 1px;
+  }
+  /* faint grid like Exa / Firecrawl backgrounds */
+  .exa-grid {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .exa-grid-light {
+    background-image:
+      linear-gradient(to right, var(--color-exa-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-exa-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /*
+   * Motion tokens (Exa's): colour/border/bg hovers use Tailwind's default
+   * 150ms cubic-bezier(.4,0,.2,1) (`transition-colors`, no duration class);
+   * arrow nudges and chevrons `duration-200 ease-smooth-out`; accordions and
+   * panel enter 250ms; tab indicator 320ms; stagger lines 500ms, all on
+   * --ease-smooth-out.
+   */
+
+  /*
+   * One focus ring for the whole page: 2px exa-sky, 2px out; white on the blue
+   * hero (.exa-on-sky). Lives in the components layer, so a utility on an
+   * element (e.g. outline-offset-0 inside the tab track) still wins.
+   * The resting outline colour matches the ring, so `transition-colors`
+   * (which includes outline-color) no longer fades it in from grey.
+   */
+  .exa,
+  .exa * {
+    outline-color: var(--color-exa-sky);
+  }
+  .exa :focus-visible {
+    outline: 2px solid var(--color-exa-sky);
+    outline-offset: 2px;
+  }
+  .exa .exa-on-sky,
+  .exa .exa-on-sky * {
+    outline-color: #fff;
+  }
+  /* Card-cover links (`after:absolute after:inset-0`): ring the whole card, not the text. */
+  .exa .exa-cover:focus-visible {
+    outline: none;
+  }
+  .exa .exa-cover:focus-visible::after {
+    outline: 2px solid var(--color-exa-sky);
+    outline-offset: 2px;
+  }
+
+  /* Blinking terminal caret (footer signature); steady under reduced motion. */
+  .exa-caret {
+    display: inline-block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .exa-caret {
+      animation: exa-blink 1.1s steps(1, end) infinite;
+    }
+  }
+}
+
+@keyframes exa-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes exa-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Hero ASCII field strength; the hero is blue in both themes, a touch fainter at night. */
+:root {
+  --exa-ascii-opacity: 0.09;
+}
+:root[data-exa-theme="dark"] {
+  --exa-ascii-opacity: 0.07;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-exa-theme="light"]) {
+    --exa-ascii-opacity: 0.07;
+  }
+}
+
+/* Smooth jumps to heading anchors in posts (headings already carry scroll-margin-top). */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.exa-writing) {
+    scroll-behavior: smooth;
+  }
+}
+
+:root[data-exa-theme="dark"] .exa { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-exa-theme="light"]) .exa { color-scheme: dark; }
+}
+/* Theme switch reveal (View Transitions API); skipped under reduced motion in ThemeToggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Scrollbar for the minimal site: thin, theme-aware (the classic site keeps its own). */
+html:has(.exa) {
+  color-scheme: light;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--exa-ink) 22%, transparent) var(--exa-paper);
+}
+:root[data-exa-theme="dark"]:has(.exa) { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-exa-theme="light"]):has(.exa) { color-scheme: dark; }
+}
+html:has(.exa)::-webkit-scrollbar { display: block; width: 10px; height: 10px; }
+html:has(.exa)::-webkit-scrollbar-track { background: var(--exa-paper); }
+html:has(.exa)::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--exa-ink) 22%, transparent);
+  border: 3px solid var(--exa-paper);
+  border-radius: 999px;
+}
+html:has(.exa)::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--exa-ink) 40%, transparent);
+}
+/* Inner scrollers (tab strip, code blocks) */
+.exa * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--exa-ink) 22%, transparent) transparent; }

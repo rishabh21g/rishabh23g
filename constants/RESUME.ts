@@ -1,5 +1,6 @@
 import type { IconType } from "react-icons";
 import { BiWindows, BiNetworkChart } from "react-icons/bi";
+import { FaSlack } from "react-icons/fa";
 import { BsTypescript } from "react-icons/bs";
 
 import {
@@ -17,7 +18,7 @@ import {
 import { FaGolang } from "react-icons/fa6";
 import {
   SiNginx, SiPostgresql, SiRedis, SiFirebase, SiSocketdotio, SiExpo,
-  SiOpensearch, SiMinio, SiK6, SiSlack, SiCloudflare, SiAnthropic,
+  SiOpensearch, SiMinio, SiK6, SiCloudflare, SiAnthropic,
   SiMongodb, SiFastify, SiRazorpay, SiWireguard, SiPuppeteer, SiDuckdb, SiLivekit, SiResend, SiTemporal, SiApachekafka, SiFramer
 } from "react-icons/si";
 import { TbApi, TbVector, TbWebhook, TbRocket, TbActivityHeartbeat, TbDatabaseSearch, TbBrowser, TbGhost, TbPlugConnected, TbTopologyStar, TbBrush } from "react-icons/tb";
@@ -59,7 +60,7 @@ export type ResumeBasics = {
   location: string;
   email: string;
   handle: string;
-  age: number;
+  age?: number;
   avatarSrc?: string,
   links: ResumeLink[];
 };
@@ -121,24 +122,28 @@ export type ResumeData = {
   systems: ResumeSystemsSection[]
 };
 
+// Contact details come from env vars so they aren't hard-coded in the public repo.
+// Set them in .env.local (git-ignored) and in the Vercel project settings.
+const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "";
+const SPOTIFY_PROFILE_URL = process.env.NEXT_PUBLIC_SPOTIFY_PROFILE_URL ?? "";
+
 export const RESUME: ResumeData = {
   basics: {
     name: "Rishabh Gupta",
     headline: "CTO at a Stealth Startup",
     location: "Saket, New Delhi",
-    email: "",
+    email: CONTACT_EMAIL,
     handle: "rishabh21g",
-    age: 23,
     avatarSrc: "/dp.jpeg",
-    links: [
+    links: ([
       { key: "portfolio", label: "Portfolio", href: "https://www.rishabh.business/", icon: FiGlobe },
       { key: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/rishabh19g/", icon: FaLinkedin },
       { key: "github", label: "GitHub", href: "https://github.com/rishabh21g", icon: FaGithub },
-      { key: "mail", label: "Mail", href: "mailto:", icon: FiMail },
+      { key: "mail", label: "Mail", href: `mailto:${CONTACT_EMAIL}`, icon: FiMail },
       { key: "twitter", label: "Twitter", href: "https://x.com/rishabh21g", icon: FaXTwitter },
       { key: "instagram", label: "Instagram", href: "https://www.instagram.com/rishabh_share", icon: FaInstagram },
-      { key: "spotify", label: "Spotify", href: "", icon: FaSpotify },
-    ],
+      { key: "spotify", label: "Spotify", href: SPOTIFY_PROFILE_URL, icon: FaSpotify },
+    ] as ResumeLink[]).filter((l) => l.href && l.href !== "mailto:"), // hide links whose env var is unset
   },
 
   summary: "CTO at a stealth startup, building AI for B2B outbound and inbound that earns replies, not spam. Co-founder of Tryzen and founder of GoDraw. Backend and infrastructure engineer in Go, Python and TypeScript.",
@@ -259,7 +264,7 @@ export const RESUME: ResumeData = {
       { name: "Dokploy", icon: TbRocket },
       { name: "k6 (Load Testing)", icon: SiK6 },
       { name: "Beszel (Monitoring)", icon: TbActivityHeartbeat },
-      { name: "Slack", icon: SiSlack },
+      { name: "Slack", icon: FaSlack },
       { name: "WireGuard", icon: SiWireguard },
       { name: "Nginx", icon: SiNginx },
       { name: "Cloudflare", icon: SiCloudflare },
