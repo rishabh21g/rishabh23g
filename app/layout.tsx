@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter, Instrument_Serif } from "next/font/google";
+import { Geist_Mono, Hanken_Grotesk, Inter, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { MotionConfig } from "framer-motion";
@@ -28,6 +28,14 @@ const personJsonLd = {
   subsets: ["latin"],
   variable: "--font-heading",
   weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+// Body text of the minimal site: a warm grotesk, easier to read than Inter on long copy
+const hanken = Hanken_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-body",
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -112,6 +120,7 @@ export default function RootLayout({
       className={cn(
         "h-full antialiased",
         inter.variable,       // Inject Inter CSS variable
+        hanken.variable,      // Hanken Grotesk, body of the minimal site
         geistMono.variable,   // Inject Geist Mono CSS variable
         instrumentSerif.variable, // Inject Instrument Serif CSS variable
         "font-sans"           // Ensures your globally defined sans font is the default

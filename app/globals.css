@@ -402,7 +402,7 @@
     color: var(--color-exa-ink);
     color-scheme: light;
     transition: background-color 0.25s ease, color 0.25s ease;
-    font-family: var(--font-heading), system-ui, sans-serif;
+    font-family: var(--font-body), var(--font-heading), system-ui, sans-serif;
     user-select: text;
     -webkit-font-smoothing: antialiased;
   }
