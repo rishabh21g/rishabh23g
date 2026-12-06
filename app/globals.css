@@ -562,3 +562,10 @@ html:has(.exa)::-webkit-scrollbar-thumb:hover {
 }
 /* Inner scrollers (tab strip, code blocks) */
 .exa * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--exa-ink) 22%, transparent) transparent; }
+
+/* Theme switch: pause colour transitions for one frame so the flip is a single repaint (see fx/theme.ts). */
+.exa-theme-switching *:not(.exa-theme-icon),
+.exa-theme-switching *::before,
+.exa-theme-switching *::after {
+  transition: none !important;
+}

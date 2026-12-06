@@ -18,27 +18,11 @@ import {
 import { FaGithub, FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
 import { cn } from "@/lib/utils";
 import { copyWithToast } from "./Toaster";
+import { readTheme as currentTheme, setTheme, type Theme } from "@/components/minimal/fx/theme";
 
 export type CommandTab = { id: string; label: string };
 export type CommandPost = { title: string; href: string };
 export type CommandLinks = { github?: string; linkedin?: string; x?: string };
-
-type Theme = "light" | "dark";
-
-function currentTheme(): Theme {
-  const set = document.documentElement.dataset.exaTheme;
-  if (set === "dark" || set === "light") return set;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function setTheme(next: Theme) {
-  document.documentElement.dataset.exaTheme = next;
-  try {
-    localStorage.setItem("exa-theme", next);
-  } catch {
-    /* storage blocked: the theme still applies to this page view */
-  }
-}
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 

@@ -3,16 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-
-type Theme = "light" | "dark";
-const KEY = "exa-theme";
-
-// Effective theme = explicit choice on <html data-exa-theme>, else the OS setting.
-function read(): Theme {
-  const set = document.documentElement.dataset.exaTheme;
-  if (set === "dark" || set === "light") return set;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
+import { readTheme, setTheme, type Theme } from "./theme";
 
 function subscribe(onChange: () => void) {
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -32,31 +23,14 @@ function subscribe(onChange: () => void) {
  */
 export function ThemeToggle({ className }: { className?: string }) {
   // null on the server and first client render → hydration-safe
-  const theme = useSyncExternalStore<Theme | null>(subscribe, read, () => null);
+  const theme = useSyncExternalStore<Theme | null>(subscribe, readTheme, () => null);
 
   function toggle(e: React.MouseEvent<HTMLButtonElement>) {
-    const next: Theme = read() === "dark" ? "light" : "dark";
-    const apply = () => {
-      document.documentElement.dataset.exaTheme = next;
-      try {
-        localStorage.setItem(KEY, next);
-      } catch {
-        /* storage blocked: theme still applies for this page view */
-      }
-    };
-
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
-    if (!doc.startViewTransition || reduce) return apply();
-
-    const { clientX: x, clientY: y } = e;
-    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    doc.startViewTransition(apply).ready.then(() => {
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
-      );
-    });
+    // Keyboard activation reports 0,0: use the button's centre instead.
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX || box.left + box.width / 2;
+    const y = e.clientY || box.top + box.height / 2;
+    setTheme(readTheme() === "dark" ? "light" : "dark", { x, y });
   }
 
   const dark = theme === "dark";
@@ -75,7 +49,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         weight="light"
         aria-hidden
         className={cn(
-          "absolute size-4 transition-all duration-300 ease-out motion-reduce:transition-none",
+          "exa-theme-icon absolute size-4 transition-all duration-300 ease-out motion-reduce:transition-none",
           dark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-50 opacity-0",
         )}
       />
@@ -83,7 +57,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         weight="light"
         aria-hidden
         className={cn(
-          "absolute size-4 transition-all duration-300 ease-out motion-reduce:transition-none",
+          "exa-theme-icon absolute size-4 transition-all duration-300 ease-out motion-reduce:transition-none",
           dark ? "rotate-90 scale-50 opacity-0" : "rotate-0 scale-100 opacity-100",
         )}
       />
