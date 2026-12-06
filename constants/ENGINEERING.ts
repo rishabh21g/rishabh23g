@@ -8,16 +8,6 @@
  * dashes and no semicolons in visible text.
  */
 
-export type EngineeringStat = {
-  /** Number that counts up. */
-  value: string;
-  /** Shown before the number, e.g. "~". */
-  prefix?: string;
-  /** Shown right after the number, e.g. "×" or " req/s". */
-  suffix?: string;
-  label: string;
-};
-
 /** A decision and the reason for it. */
 export type EngineeringDecision = { decision: string; why: string };
 
@@ -55,17 +45,6 @@ export type EngineeringSystem = {
   /** Tool names, rendered as TechChips. */
   stack: string[];
 };
-
-/** Scout at Enrich Labs, from RESUME.experience. 13 services and the 6-box fleet are also in Scout's README and load-test notes. */
-export const ENGINEERING_STATS: EngineeringStat[] = [
-  { value: "13", label: "microservices" },
-  { value: "6", label: "VPS in the fleet" },
-  { value: "100", suffix: " req/s", label: "served in production" },
-  { value: "2", prefix: "~", suffix: "×", label: "faster search, same hardware" },
-];
-
-export const ENGINEERING_STATS_CAPTION =
-  "Scout at Enrich Labs, which I built and ran solo. Search latency nearly halved without new machines.";
 
 export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
   {
@@ -159,9 +138,9 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
       "A React and Vite app draws on layered HTML5 canvases. Each layer redraws only when marked dirty, with no constant animation loop.",
       "Canvas content is a Yjs document. It syncs over WebSockets and is cached in IndexedDB, so it works offline and catches up on reconnect.",
       "One Fastify and TypeScript backend serves the REST API and the Yjs relay on the same host. The relay keeps a live document per room and saves it to MongoDB.",
-      "AI runs on Gemini: a copilot, diagram generation and ink recognition. Web search goes through SearXNG and voice through a self-hosted LiveKit server.",
-      "An HTTP MCP server with OAuth 2.1 lets Claude or Cursor read boards and draw laid-out diagrams on them.",
-      "A Next.js dashboard and site, an Electron desktop app, the app on Vercel and the API on Dokploy behind Cloudflare.",
+      "AI runs on Gemini: a copilot, diagram generation and ink recognition. An MCP server with OAuth 2.1 lets Claude or Cursor read boards and draw on them.",
+      "Connected apps share one OAuth grant vault with sealed tokens. Boards go out to Google Drive, Notion and GitHub and come in from Miro and FigJam.",
+      "A Next.js site and dashboard, an Electron desktop app and self-hosted LiveKit voice. The app runs on Vercel and the API on Dokploy behind Cloudflare.",
     ],
     decisions: [
       {
@@ -178,7 +157,7 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
       },
       {
         decision: "Features switch on from the server.",
-        why: "A feature is on only when its keys are configured. Otherwise its routes are not registered and the UI hides it.",
+        why: "A feature is on only when its keys are configured. Otherwise its routes are not registered and the UI hides it. Integrations and payments work this way.",
       },
       {
         decision: "Imports convert in the browser.",
@@ -202,24 +181,32 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
         solution:
           "A memoized id-to-object map. The first frame after an edit at 5,000 objects went from 15.8 s to 288 ms, 55× faster.",
       },
+      {
+        problem:
+          "Every published board unfurled as the GoDraw homepage. The app is one static shell with site-wide preview tags.",
+        solution:
+          "Vercel edge middleware rewrites each published page's head with the board's title and a 1200×630 image the app renders on publish. It also made the no-index toggle work, which had been ignored.",
+      },
     ],
     results: [
       { value: "200+", label: "active users" },
       { value: "3k", label: "weekly visits" },
       { value: "400", label: "peers in one room, local test" },
       { value: "~10×", label: "fewer relay messages at 150 peers" },
-      { value: "800+", label: "commits across the app, API and site" },
+      { value: "6", label: "import formats, from Excalidraw to FigJam" },
+      { value: "850+", label: "commits across the app, API, site and admin" },
     ],
     timeline: [
-      { date: "1 Nov 2025", label: "First commit: canvas, toolbar and events." },
-      { date: "13 Dec 2025", label: "Started realtime collaboration on Yjs." },
-      { date: "7 Jun 2026", label: "Fastify backend and Yjs relay." },
-      { date: "19 Jun 2026", label: "AI diagram generation." },
-      { date: "18 Jul 2026", label: "Electron desktop app, then LiveKit voice." },
-      { date: "7 Aug 2026", label: "MCP endpoint with OAuth 2.1." },
-      { date: "2 Oct 2026", label: "Presence batching live in production." },
+      { date: "Nov–Dec 2025", label: "First commit, then realtime collaboration on Yjs." },
+      { date: "Jun 2026", label: "Fastify backend and Yjs relay, then AI diagram generation." },
+      { date: "Jul–Aug 2026", label: "Electron desktop app, LiveKit voice and the MCP endpoint." },
+      { date: "17 Sep 2026", label: "Google Drive, Notion and GitHub. Published boards get real preview cards." },
+      { date: "1 Oct 2026", label: "Voting sessions, cursor chat, reactions and image crop." },
+      { date: "13 Oct 2026", label: "Import from Excalidraw, draw.io, tldraw, Visio, Miro and FigJam." },
+      { date: "16 Oct 2026", label: "Native mind maps. Billing moved to Dodo Payments." },
+      { date: "6 Dec 2026", label: "Moved to godraw.online. Miro and FigJam import announced as live." },
     ],
-    stack: ["React", "Vite", "Canvas API", "Yjs", "y-websocket", "Fastify", "MongoDB", "LiveKit", "MCP", "Electron", "Next.js"],
+    stack: ["React", "Vite", "Canvas API", "Yjs", "y-websocket", "Fastify", "MongoDB", "LiveKit", "MCP", "Electron", "Next.js", "Vercel"],
   },
   {
     name: "Tryzen",
@@ -234,9 +221,10 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
     architecture: [
       "A Next.js app talks to a Fastify API. The API writes data and its event in one MongoDB transaction, then starts or signals Temporal workflows.",
       "Temporal runs one serial workflow per sender, plus workflows per lead, campaign and import. Workers do all the I/O.",
-      "An outbox relay tails MongoDB's change stream into Redpanda. Consumers build stats, push realtime updates and send notifications.",
-      "A Socket.IO gateway on Valkey pushes live inbox and sender status to the browser.",
+      "An outbox relay tails MongoDB's change stream into Redpanda. Consumers build stats, send webhooks, sync CRMs and push live updates over Socket.IO.",
       "Our own LinkedIn client sends over HTTP with Chrome's TLS fingerprint. A pinned Chrome driven by Patchright covers UI-only actions and fallbacks, always through the sender's proxy.",
+      "A hosted MCP server gives Claude.ai, ChatGPT and Cursor 68 tools over the public API. It signs in with OAuth 2.1 or an API key.",
+      "One connector SDK runs HubSpot, Attio, Breakcold and cold email tools. Zapier, Make and n8n apps sit on the same public API.",
     ],
     decisions: [
       {
@@ -248,16 +236,16 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
         why: "Things that must happen once run as workflows. Things that already happened fan out to many readers.",
       },
       {
-        decision: "A transactional outbox.",
-        why: "Data and its event are saved together, so one is never written without the other.",
-      },
-      {
         decision: "Never retry a write blindly.",
         why: "If an invite's outcome is unknown, a read must prove it did not land. Then up to 3 HTTP tries and 3 in the browser.",
       },
       {
-        decision: "Tenancy in the data layer, secrets under envelope encryption.",
-        why: "Every query is scoped to an org and workspace. Each secret has its own key, wrapped by a rotating master key.",
+        decision: "Stateless MCP replicas.",
+        why: "An MCP session would pin a client to one replica. Without it, scaling means adding replicas and a dying one loses nothing.",
+      },
+      {
+        decision: "Our own login first, a shared session as the fallback.",
+        why: "In a live test, a session copied from the owner's browser was signed out on our first call. Our own login with the authenticator code stayed connected next to it.",
       },
     ],
     hardProblems: [
@@ -273,22 +261,54 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
           "I captured HAR files from my own account, built the HTTP driver offline against them, then sent the first live invite, message and reply on 17\u00a0Nov.",
       },
       {
-        problem: "Events arrive at least once, but stats must count each event once.",
+        problem:
+          "A user connected through the extension and was signed out of LinkedIn and Tryzen at once. We carried 5 cookies and dropped the ones LinkedIn set between calls, so we looked like a new device.",
         solution:
-          "The stats consumer writes an event mark and the counter update in one transaction. A redelivery hits a unique index and is skipped.",
+          "The extension now captures the whole LinkedIn cookie jar. It is encrypted at rest and kept across calls in Chrome's order.",
+      },
+      {
+        problem:
+          "Temporal defaults to 4 history shards and a store can never change that count. It capped how many workflows update at once, whatever servers we added.",
+        solution:
+          "I moved production to a fresh store with 512 shards. Every sender workflow was exported with its state and restarted with the same waits.",
       },
     ],
     results: [
-      { value: "245", label: "commits in the first 4 days" },
-      { value: "3 + 3", label: "HTTP and browser retries per write" },
+      { value: "1,172", label: "commits in 3 weeks" },
+      { value: "23", label: "apps in each release" },
+      { value: "68", label: "MCP tools" },
+      { value: "0", label: "errors in 1,500 MCP load-test calls" },
+      { value: "512", label: "Temporal history shards" },
+      { value: "48", label: "partitions on the busiest topics" },
     ],
     timeline: [
       { date: "15 Nov 2026", label: "Monorepo, outbox relay, event catalog and sender workflow." },
-      { date: "16 Nov 2026", label: "HTTP LinkedIn driver, pinned-Chrome browser engine and retry ladder." },
-      { date: "17 Nov 2026", label: "First live invite, message and reply over HTTP." },
-      { date: "18 Nov 2026", label: "Designed human-paced browser sessions alongside HTTP." },
+      { date: "17 Nov 2026", label: "First live invite, message and reply over our HTTP client." },
+      { date: "18 Nov 2026", label: "Public API keys, signed webhooks, white-label and the docs site." },
+      { date: "20 Nov 2026", label: "Streamed LinkedIn sign-in, deployed to production." },
+      { date: "1 Dec 2026", label: "Temporal on 512 shards. Company search imports live." },
+      { date: "2 Dec 2026", label: "tryzen.co live. Hosted MCP server and HubSpot sync released." },
+      { date: "3 Dec 2026", label: "Full LinkedIn cookie jar released to all 23 apps." },
+      { date: "4 Dec 2026", label: "Sales Navigator lead search import." },
     ],
-    stack: ["TypeScript", "Next.js", "Fastify", "MongoDB", "Temporal", "Redpanda", "Socket.IO", "impit", "Patchright", "Bun"],
+    stack: [
+      "TypeScript",
+      "Next.js",
+      "Fastify",
+      "MongoDB",
+      "Temporal",
+      "Redpanda",
+      "Socket.IO",
+      "impit",
+      "Patchright",
+      "Bun",
+      "MCP",
+      "HubSpot",
+      "Zapier",
+      "Make",
+      "n8n",
+      "Dokploy",
+    ],
   },
   {
     name: "Prospektor",

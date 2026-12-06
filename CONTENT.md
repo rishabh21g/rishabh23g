@@ -22,7 +22,7 @@ Exceptions (copy written directly in components) are marked **component**.
 | Founded products (Overview tab) | `constants/RESUME.ts` | `projects[]`, rendered by `components/minimal/Founded.tsx` |
 | Founded product logo | `public/logos/<name>.svg` + `components/minimal/Founded.tsx` **component** | `LOGOS` map, keyed by project `name` |
 | Education, awards (About tab) | `constants/RESUME.ts` | `education[]`, `achievements[]` |
-| Engineering case studies, stats strip, principles | `constants/ENGINEERING.ts` | `ENGINEERING_SYSTEMS`, `ENGINEERING_STATS`, `ENGINEERING_STATS_CAPTION`, `ENGINEERING_PRINCIPLES` |
+| Engineering case studies, principles | `constants/ENGINEERING.ts` | `ENGINEERING_SYSTEMS`, `ENGINEERING_PRINCIPLES` |
 | Which case study shows which diagram | `components/minimal/Engineering.tsx` **component** | `DIAGRAM_FOR`, keyed by system `name` |
 | Case-study letter tile colour | `components/minimal/SystemCard.tsx` **component** | `MARK_STYLE`, keyed by system `name` |
 | GTM intro, themes, tools | `constants/GTM.ts` | `GTM_INTRO`, `GTM_THEMES`, `GTM_PROJECTS` |
@@ -50,7 +50,7 @@ Exceptions (copy written directly in components) are marked **component**.
 `RESUME.basics.headline`, `RESUME.summary`, `RESUME.experience[0]`, `Hero.tsx` (pill + bio), `About.tsx`,
 `lib/site.ts` (`SITE_TITLE`, `SITE_DESCRIPTION`), `app/layout.tsx` (`jobTitle`, `worksFor`), `app/opengraph-image.tsx`.
 Metrics also repeat: GoDraw users (`RESUME.projects`, `ENGINEERING.ts`, `About.tsx`) and Scout numbers
-(`RESUME.experience` highlights and `metrics`, `ENGINEERING_STATS`, the Scout case study `results`, `About.tsx`, the `DIAGRAMS.ts` Scout caption).
+(`RESUME.experience` highlights and `metrics`, the Scout case study `results`, `About.tsx`, the `DIAGRAMS.ts` Scout caption).
 
 ### Icons
 
@@ -124,8 +124,6 @@ Then add `NewCo: { src: "/logos/newco.svg", inset: true }` to `LOGOS` in `Founde
 ```
 
 To show an architecture diagram when the card is opened, map the system `name` to a diagram id in `DIAGRAM_FOR` in `components/minimal/Engineering.tsx` (currently Scout and Tryzen).
-
-**Stat** (`ENGINEERING_STATS`): `{ value: "2", prefix: "~", suffix: "×", label: "faster search" }`. A suffix starting with a space (`" req/s"`) renders as a small mono unit.
 
 **GTM theme / tool** (`GTM.ts`. Import Phosphor icons from `@phosphor-icons/react/dist/ssr` at the top of the file):
 

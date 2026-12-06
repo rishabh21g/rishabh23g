@@ -2,58 +2,18 @@ import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 
 import {
   ENGINEERING_PRINCIPLES,
-  ENGINEERING_STATS,
-  ENGINEERING_STATS_CAPTION,
   ENGINEERING_SYSTEMS,
-  type EngineeringStat,
   type EngineeringSystem,
 } from "@/constants/ENGINEERING";
 import type { DiagramId } from "@/constants/DIAGRAMS";
-import { cn } from "@/lib/utils";
 import { LazyFlow } from "@/components/showcase/LazyFlow";
 import { Section } from "./Section";
 import { SubLabel } from "./SubLabel";
 import { SystemList } from "./SystemCard";
 import { TechChip } from "./TechChip";
-import { Num } from "@/components/showcase/Num";
 
 /** Systems with an architecture diagram in constants/DIAGRAMS.ts, shown when the card is opened. */
 const DIAGRAM_FOR: Partial<Record<string, DiagramId>> = { Scout: "scout", Tryzen: "tryzen" };
-
-/** "~" + "2" + "×" → "about 2×", "100" + " req/s" → "100 req/s". */
-function statSrText(s: EngineeringStat): string {
-  const prefix = s.prefix === "~" ? "about " : (s.prefix ?? "");
-  return `${prefix}${s.value}${s.suffix ?? ""}`;
-}
-
-/** Scout's numbers as one compact row. */
-function StatsStrip() {
-  return (
-    <figure>
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[4px] border border-exa-line bg-exa-line sm:grid-cols-4">
-        {ENGINEERING_STATS.map((s) => (
-          <div key={s.label} className="flex flex-col gap-1.5 bg-exa-paper px-3 py-2.5 sm:px-4 sm:py-3">
-            <dt className="order-2 text-[12px] leading-snug text-exa-muted">{s.label}</dt>
-            <dd className="exa-serif order-1 flex items-baseline text-[30px] leading-none text-exa-ink">
-              {s.prefix ? <span aria-hidden className="text-exa-muted">{s.prefix}</span> : null}
-              {/* The visual prefix/suffix are aria-hidden; screen readers get one phrase, e.g. "about 2×". */}
-              <Num value={s.value} srText={statSrText(s)} onceKey={`count:${s.value}`} />
-              {s.suffix ? (
-                <span
-                  aria-hidden
-                  className={cn(s.suffix.startsWith(" ") ? "ml-1 font-mono text-[11px] text-exa-sky" : "text-exa-muted")}
-                >
-                  {s.suffix.trim()}
-                </span>
-              ) : null}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <figcaption className="mt-2 text-[12.5px] leading-relaxed text-exa-muted">{ENGINEERING_STATS_CAPTION}</figcaption>
-    </figure>
-  );
-}
 
 /** Mono heading for one block of a case study. */
 function DetailHeading({ children }: { children: React.ReactNode }) {
@@ -193,7 +153,6 @@ export function Engineering() {
       title="Crawlers, search indexes and the infra under them"
       intro="Backend and infrastructure in Go, Python and TypeScript: crawlers, search, queues and the services around them."
     >
-      <StatsStrip />
 
       <SystemList
         label="Systems I've built"

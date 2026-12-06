@@ -7,10 +7,20 @@ import { ArrowUpRightIcon, CaretDownIcon } from "@phosphor-icons/react";
 import type { EngineeringSystem } from "@/constants/ENGINEERING";
 import { cn } from "@/lib/utils";
 import { Spotlight } from "./fx/Spotlight";
+import { TryzenDie } from "./TryzenDie";
 
 const MARK_STYLE: Record<string, string> = {
   Scout: "bg-exa-sky text-exa-paper",
   GoDraw: "bg-exa-ink text-exa-paper",
+};
+
+/** Real product marks in public/logos (Tryzen uses its live die instead). Letter tile otherwise. */
+const MARK_LOGO: Record<string, string> = {
+  Scout: "/logos/enrich.png",
+  GoDraw: "/logos/godraw.svg",
+  Prospektor: "/logos/prospektor.svg",
+  Extrakter: "/logos/extrakter.svg",
+  Inboxkit: "/logos/tools/inboxkit.png",
 };
 
 /** Accordion timing from the "Motion tokens" comment in globals.css: 250ms on --ease-smooth-out. */
@@ -95,7 +105,17 @@ function SystemEntry({ item, open, onToggle }: { item: SystemListItem; open: boo
             open ? "border-exa-ink/25" : "border-exa-line hover:border-exa-ink/20"
           )}
         >
-          <article className="flex h-full gap-3 p-3 sm:p-4">
+          <article className="tz-die-hover flex h-full gap-3 p-3 sm:p-4">
+            {system.name === "Tryzen" ? (
+              <span className="mt-0.5 grid size-6 shrink-0 place-items-center overflow-hidden rounded-[3px] border border-exa-line bg-white">
+                <TryzenDie size={11} />
+              </span>
+            ) : MARK_LOGO[system.name] ? (
+              <span className="mt-0.5 grid size-6 shrink-0 place-items-center overflow-hidden rounded-[3px] border border-exa-line bg-white">
+                {/* eslint-disable-next-line @next/next/no-img-element -- tiny static mark, no optimisation needed */}
+                <img src={MARK_LOGO[system.name]} alt="" width={24} height={24} className="size-full object-contain" />
+              </span>
+            ) : (
             <span
               aria-hidden
               className={cn(
@@ -105,6 +125,7 @@ function SystemEntry({ item, open, onToggle }: { item: SystemListItem; open: boo
             >
               {system.name.charAt(0)}
             </span>
+            )}
 
             <div className="flex min-w-0 flex-1 flex-col">
               {/* The toggle's hit area covers this whole header via the button's ::after. */}

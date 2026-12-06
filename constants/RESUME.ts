@@ -363,7 +363,7 @@ export const RESUME: ResumeData = {
       degree: "Bachelor of Technology in Computer Science (B.Tech)",
       school: "Dr. A.P.J. Abdul Kalam Technical University, Greater Noida",
       start: "2022",
-      end: "Present",
+      end: "Jun 2026",
     },
   ],
 

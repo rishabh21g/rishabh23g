@@ -5,25 +5,35 @@ import { domainOf } from "@/lib/utils";
 import { Num } from "@/components/showcase/Num";
 import { Scramble } from "./fx/Scramble";
 import { Spotlight } from "./fx/Spotlight";
+import { TryzenDie } from "./TryzenDie";
 
 /**
  * Product marks in public/logos. `inset` marks (no background of their own) sit
  * inside a hairline tile; full-bleed marks fill it.
  */
 const LOGOS: Record<string, { src: string; inset?: boolean }> = {
-  Tryzen: { src: "/logos/tryzen.svg", inset: true },
   GoDraw: { src: "/logos/godraw.svg" },
+};
+
+/** Live logos rendered as components (Tryzen's die tumbles when the card is hovered). */
+const LIVE_MARKS: Record<string, React.ReactNode> = {
+  Tryzen: <TryzenDie size={13} />,
 };
 
 function ResultRow({ project }: { project: ResumeProject }) {
   const live = project.links.find((l) => l.key === "live") ?? project.links[0];
   const domain = live ? domainOf(live.href) : null;
   const logo = LOGOS[project.name];
+  const liveMark = LIVE_MARKS[project.name];
 
   return (
     <Spotlight className="rounded-[4px] border border-exa-line bg-exa-paper transition-colors hover:border-exa-sky">
-      <article data-scramble className="group relative flex gap-3 p-3 sm:p-4">
-        {logo ? (
+      <article data-scramble className="tz-die-hover group relative flex gap-3 p-3 sm:p-4">
+        {liveMark ? (
+          <span className="mt-0.5 grid size-7 shrink-0 place-items-center overflow-hidden rounded-[4px] border border-exa-line bg-white">
+            {liveMark}
+          </span>
+        ) : logo ? (
           <span
             className={`mt-0.5 grid size-7 shrink-0 place-items-center overflow-hidden rounded-[4px] border border-exa-line bg-white ${logo.inset ? "p-[3px]" : ""}`}
           >
