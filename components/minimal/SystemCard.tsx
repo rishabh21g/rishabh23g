@@ -54,7 +54,7 @@ export function SystemList({ items, label }: { items: SystemListItem[]; label: s
   const [openName, setOpenName] = useState<string | null>(null);
 
   return (
-    <ul aria-label={label} className="grid gap-2.5 md:grid-flow-row-dense md:grid-cols-2">
+    <ul aria-label={label} className="grid grid-cols-1 gap-2.5 md:grid-flow-row-dense md:grid-cols-2">
       {items.map((item) => (
         <SystemEntry
           key={item.system.name}
@@ -191,7 +191,7 @@ function SystemEntry({ item, open, onToggle }: { item: SystemListItem; open: boo
         </Spotlight>
       </li>
 
-      <li className="col-span-full" hidden={!shown}>
+      <li className="col-span-full min-w-0" hidden={!shown}>
         <motion.div
           ref={panelRef}
           id={panelId}
