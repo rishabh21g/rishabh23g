@@ -37,14 +37,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime: date,
       authors: ["Rishabh Gupta"],
       tags,
-      images: ["/opengraph-image"],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
       creator: "@rishabh21g",
-      images: ["/twitter-image"],
     },
   };
 }

@@ -16,7 +16,6 @@ export const metadata: Metadata = {
     url: "/writing",
     title: "Writing | Rishabh Gupta",
     description: DESCRIPTION,
-    images: ["/opengraph-image"],
   },
 };
 

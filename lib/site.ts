@@ -30,6 +30,11 @@ export const SITE_KEYWORDS = [
   "Buying signals",
   "Sales automation",
   "AI agents",
+  "GTM engineering",
+  "GTM engineer",
+  "Lead enrichment",
+  "Web scraping",
+  "Email deliverability",
   "LLM agents",
   // Tryzen
   "Tryzen",
@@ -48,7 +53,8 @@ export const SITE_KEYWORDS = [
   "Inboxkit",
   // GoDraw
   "GoDraw",
-  "Collaborative whiteboard",
+  "AI-native visual workspace",
+  "Infinite canvas",
   "MCP server",
   // Stack
   "Go",
