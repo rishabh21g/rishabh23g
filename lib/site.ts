@@ -1,6 +1,6 @@
 export const SITE_URL = "https://www.rishabh.business";
 
-export const SITE_TITLE = "Rishabh Gupta | CTO";
+export const SITE_TITLE = "Rishabh Gupta | Software Engineer";
 
 export const SITE_DESCRIPTION =
   "Rishabh Gupta is CTO at a stealth startup building AI for B2B outbound and inbound that earns replies, not spam. Co-founder of Tryzen, founder of GoDraw, and a backend and infrastructure engineer in Go, Python and TypeScript.";
