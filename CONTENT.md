@@ -115,8 +115,6 @@ Then add `NewCo: { src: "/logos/newco.svg", inset: true }` to `LOGOS` in `Founde
   pitch: "One line: what it is.",
   problem: "The problem it solves.",
   architecture: ["Components and how they connect, one per line."],
-  decisions: [{ decision: "Serve only from our own index.", why: "The reason." }],
-  hardProblems: [{ problem: "What broke or was hard.", solution: "How it was solved." }],
   results: [{ value: "13", label: "services" }],              // small stat chips
   stack: ["Go", "PostgreSQL", "OpenSearch"],
 },

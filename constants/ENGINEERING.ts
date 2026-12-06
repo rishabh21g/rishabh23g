@@ -8,12 +8,6 @@
  * dashes and no semicolons in visible text.
  */
 
-/** A decision and the reason for it. */
-export type EngineeringDecision = { decision: string; why: string };
-
-/** A hard problem and how it was solved. */
-export type EngineeringProblem = { problem: string; solution: string };
-
 /** One thing the product does, e.g. an API route: a name, its route and one line. */
 export type EngineeringFeature = { name: string; route?: string; detail: string };
 
@@ -40,8 +34,6 @@ export type EngineeringSystem = {
   features?: EngineeringFeature[];
   /** Components and how they connect. */
   architecture: string[];
-  decisions: EngineeringDecision[];
-  hardProblems: EngineeringProblem[];
   results: EngineeringResult[];
   /** Tool names, rendered as TechChips. */
   stack: string[];
@@ -92,29 +84,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
     ],
     // The shape lives in the diagram (constants/DIAGRAMS.ts), not in prose.
     architecture: [],
-    decisions: [
-      {
-        decision: "Serve only from our own index.",
-        why: "Other engines can suggest URLs to crawl but never show up in a response, so results stay ours.",
-      },
-      {
-        decision: "Inline and batch calls must agree.",
-        why: "A batch job returns exactly what the inline call would.",
-      },
-    ],
-    hardProblems: [
-      {
-        problem:
-          "Reranking cut search throughput about 15×, from 30 to 2\u00a0req/s, while no box went above 20% CPU.",
-        solution:
-          "Load tests traced it to a 4-slot queue in front of the reranker. More cores, more ONNX threads and a cap on live-crawl documents fixed it.",
-      },
-      {
-        problem: "The extract cache was written on every call and never read, so every repeat fetched the page again.",
-        solution:
-          "A 24-hour default freshness and a 5-minute search cache. Extract went from 688 ms to 3 to 5 ms in production.",
-      },
-    ],
     results: [
       { value: "6", label: "public APIs" },
       { value: "100 req/s", label: "in production" },
@@ -167,28 +136,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
     ],
     // The shape lives in the diagram (constants/DIAGRAMS.ts), not in prose.
     architecture: [],
-    decisions: [
-      {
-        decision: "A stateful relay, not a byte forwarder.",
-        why: "The relay keeps a live copy of every room. Late joiners sync from the server instead of waiting on a throttled background tab.",
-      },
-      {
-        decision: "Agents write through the CRDT.",
-        why: "MCP, AI diagrams and imports all write to the shared document, so anyone with the board open sees the change appear live.",
-      },
-    ],
-    hardProblems: [
-      {
-        problem:
-          "Presence traffic grows with the square of room size. At 150 peers the relay sent 134k messages a second.",
-        solution:
-          "Above 10 people the relay merges cursor and presence updates and sends them every 16 ms. That is 13k messages a second at 150 peers.",
-      },
-      {
-        problem: "Boards with many bound arrows lagged after every edit. Each lookup scanned every object.",
-        solution: "A memoized map from id to object. The first frame after an edit at 5,000 objects went from 15.8 s to 288 ms.",
-      },
-    ],
     results: [
       { value: "200+", label: "active users" },
       { value: "3k", label: "weekly visits" },
@@ -238,8 +185,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
       },
     ],
     architecture: [],
-    decisions: [],
-    hardProblems: [],
     results: [],
     stack: [
       "TypeScript",
@@ -298,26 +243,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
     ],
     // The shape lives in the diagram (constants/DIAGRAMS.ts), not in prose.
     architecture: [],
-    decisions: [
-      {
-        decision: "Keep bulk places in a lake, not Postgres.",
-        why: "Parquet sorted by a spatial key lets DuckDB skip row groups outside the search area.",
-      },
-      {
-        decision: "Releases are immutable.",
-        why: "A search records which release it read, so a refresh mid-search or a resume after a restart sees the same data.",
-      },
-    ],
-    hardProblems: [
-      {
-        problem: "Chains list every branch's address on one site, so leads picked up the wrong address.",
-        solution: "With more than three branches, only the address matching the business's own postcode, phone or suburb is kept.",
-      },
-      {
-        problem: "Crawls of hundreds of sites get interrupted.",
-        solution: "Results are saved per site as they finish, so running the same command again resumes where it stopped.",
-      },
-    ],
     results: [
       { value: "1,860", label: "tests" },
       { value: "20", label: "decision records" },
@@ -365,26 +290,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
     ],
     // The shape lives in the diagram (constants/DIAGRAMS.ts), not in prose.
     architecture: [],
-    decisions: [
-      {
-        decision: "No backend and no telemetry.",
-        why: "Everything runs in the browser. Network calls happen only when the user asks for them.",
-      },
-      {
-        decision: "Ask for site access on first use, not at install.",
-        why: "The install prompt stays quiet. If access is declined, coverage is marked partial.",
-      },
-    ],
-    hardProblems: [
-      {
-        problem: "Stylesheets from other origins cannot be read from the page.",
-        solution: "The extension fetches them with host access and reports coverage honestly when it cannot.",
-      },
-      {
-        problem: "Most routes of a site share one stylesheet, one font stack and one palette. A crawl stored them all again per page.",
-        solution: "Each asset, font, colour and token is kept once, with the routes that use it. A page keeps only what is its own.",
-      },
-    ],
     results: [
       { value: "504", label: "unit tests" },
       { value: "19", label: "download formats" },
@@ -422,8 +327,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
     ],
     // The shape lives in the diagram (constants/DIAGRAMS.ts), not in prose.
     architecture: [],
-    decisions: [],
-    hardProblems: [],
     results: [{ value: "3", label: "email auth records automated: SPF, DKIM, DMARC" }],
     stack: ["React", "DNS", "Webhooks"],
   },

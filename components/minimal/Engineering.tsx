@@ -37,9 +37,6 @@ function DetailBlock({ title, children }: { title: string; children: React.React
   );
 }
 
-const ITEM = "flex gap-2.5 text-[13.5px] leading-relaxed text-exa-muted";
-const TICK = <span aria-hidden className="mt-[0.75em] h-px w-2 shrink-0 bg-exa-sky/70" />;
-
 /** The expanded case study. Server-rendered, shown by SystemCard when its card opens. */
 function SystemDetails({ system }: { system: EngineeringSystem }) {
   // Name, role, dates and the live link are already in the card header above, so only the source link is new here.
@@ -105,33 +102,6 @@ function SystemDetails({ system }: { system: EngineeringSystem }) {
         </DetailBlock>
       ) : null}
 
-      {system.decisions.length > 0 ? (
-        <DetailBlock title="Key decisions">
-          <ul className="flex flex-col gap-2">
-            {system.decisions.map((d) => (
-              <li key={d.decision} className={ITEM}>
-                {TICK}
-                <span className="min-w-0">
-                  <span className="font-medium text-exa-ink">{d.decision}</span> {d.why}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </DetailBlock>
-      ) : null}
-
-      {system.hardProblems.length > 0 ? (
-        <DetailBlock title="Hard problems">
-          <ul className="flex flex-col gap-3">
-            {system.hardProblems.map((p) => (
-              <li key={p.problem} className="flex flex-col gap-1 border-l border-exa-line pl-3 text-[13.5px] leading-relaxed">
-                <span className="text-exa-ink">{p.problem}</span>
-                <span className="text-exa-muted">{p.solution}</span>
-              </li>
-            ))}
-          </ul>
-        </DetailBlock>
-      ) : null}
     </div>
   );
 }
