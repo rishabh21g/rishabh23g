@@ -5,13 +5,18 @@
  * - gtm:    the cold email post (content/writing/cold-email-8-percent-reply-rate.mdx)
  * - scout:  constants/RESUME.ts and constants/ENGINEERING.ts
  * - tryzen: the Tryzen README's architecture section (public parts only)
+ * - godraw:     GoDraw's platform doc (docs/PLATFORM.md), its collab capacity audit and
+ *               canvas performance notes, the backend's MCP and integration modules
+ * - prospektor: the Prospektor README and its high-level design (docs/03-architecture/hld.md)
+ * - extrakter:  the Extrakter design doc (design/extrakter.md)
+ * - inboxkit:   constants/RESUME.ts only (no repo), so it stays at a high level
  *
  * Positions are grid cells, not pixels: [column, row] (plus optional spans).
  * FlowDiagram turns them into pixels and picks which side of each node an
  * edge leaves from, so a layout is just a small table per breakpoint.
  */
 
-export type DiagramId = "gtm" | "scout" | "tryzen";
+export type DiagramId = "gtm" | "scout" | "tryzen" | "godraw" | "prospektor" | "extrakter" | "inboxkit";
 
 /**
  * step     a stage in a process (plain chip)
@@ -82,6 +87,10 @@ export const DIAGRAM_HEIGHTS: Record<DiagramId, Record<LayoutName, number>> = {
   gtm: { narrow: 360, wide: 240 },
   scout: { narrow: 400, wide: 220 },
   tryzen: { narrow: 500, wide: 340 },
+  godraw: { narrow: 300, wide: 260 },
+  prospektor: { narrow: 440, wide: 280 },
+  extrakter: { narrow: 440, wide: 280 },
+  inboxkit: { narrow: 390, wide: 180 },
 };
 
 /* ------------------------------------------------------------------ */
@@ -402,8 +411,377 @@ const TRYZEN: Diagram = {
   },
 };
 
+/* ------------------------------------------------------------------ */
+/* d. GoDraw                                                            */
+/* ------------------------------------------------------------------ */
+
+const GODRAW: Diagram = {
+  id: "godraw",
+  title: "GoDraw: the canvas app and AI agents share one backend that relays edits live and saves boards",
+  caption: "One backend for REST and realtime.",
+  nodes: [
+    {
+      id: "app",
+      label: "Canvas app",
+      sub: "web + desktop",
+      kind: "service",
+      detail: "A React app that draws on layered canvases. It keeps a copy of the board in the browser, so it works offline.",
+    },
+    {
+      id: "agents",
+      label: "AI agents",
+      sub: "Claude · Cursor",
+      kind: "external",
+      detail: "MCP clients sign in with OAuth, then read boards and draw on them.",
+    },
+    {
+      id: "api",
+      label: "API + live relay",
+      sub: "Fastify",
+      kind: "service",
+      detail: "One service serves the REST API and the realtime relay. The relay keeps a live copy of every room.",
+    },
+    {
+      id: "mongo",
+      label: "MongoDB",
+      sub: "boards · users",
+      kind: "store",
+      detail: "Boards are saved as small updates next to a snapshot. A background job folds them together.",
+    },
+    {
+      id: "ai",
+      label: "Gemini",
+      sub: "copilot · diagrams",
+      kind: "external",
+      detail: "The copilot, diagram generation and handwriting recognition, streamed back to the app.",
+    },
+    {
+      id: "apps",
+      label: "Connected apps",
+      sub: "Drive · Notion · GitHub",
+      kind: "external",
+      detail: "Boards go out to Google Drive, Notion and GitHub, and come in from Miro and FigJam.",
+    },
+  ],
+  edges: [
+    { from: "app", to: "api", label: "edits" },
+    { from: "agents", to: "api", label: "MCP" },
+    { from: "api", to: "mongo" },
+    { from: "api", to: "ai" },
+    { from: "api", to: "apps" },
+  ],
+  layouts: {
+    // Who edits on the left, the backend in the middle, what it talks to on the right.
+    wide: {
+      cell: { x: 210, y: 76 },
+      chip: 140,
+      at: {
+        app: [0, 0],
+        agents: [0, 2],
+        api: [1, 1],
+        mongo: [2, 0],
+        ai: [2, 1],
+        apps: [2, 2],
+      },
+    },
+    // A spine down the left (app, backend, agents) that fans out to the right.
+    narrow: {
+      cell: { x: 188, y: 92 },
+      chip: 148,
+      at: {
+        app: [0, 0],
+        api: [0, 1],
+        agents: [0, 2],
+        mongo: [1, 0],
+        ai: [1, 1],
+        apps: [1, 2],
+      },
+    },
+  },
+};
+
+/* ------------------------------------------------------------------ */
+/* e. Prospektor                                                        */
+/* ------------------------------------------------------------------ */
+
+const PROSPEKTOR: Diagram = {
+  id: "prospektor",
+  title: "Prospektor: an API queues searches for workers that read a places lake and crawl business sites into Postgres",
+  caption: "Every value keeps where it came from.",
+  nodes: [
+    {
+      id: "clients",
+      label: "Clients",
+      sub: "dashboard · CLI · MCP",
+      kind: "external",
+      detail: "The dashboard, the CLI and the MCP server all run the same search.",
+    },
+    {
+      id: "api",
+      label: "API",
+      sub: "FastAPI",
+      kind: "service",
+      detail: "Checks the request, records it and queues the work. It never does the work itself.",
+    },
+    {
+      id: "workers",
+      label: "Workers",
+      sub: "search · crawl · enrich",
+      kind: "service",
+      detail: "One Python image runs every role, fed by a queue on Redis. A restart resumes a search, it never fails it.",
+    },
+    {
+      id: "lake",
+      label: "Places lake",
+      sub: "Overture · DuckDB",
+      kind: "store",
+      detail: "Open place data as Parquet files. DuckDB reads only the part inside the search area.",
+    },
+    {
+      id: "sites",
+      label: "Business sites",
+      sub: "polite crawl",
+      kind: "external",
+      detail: "Each business's own website, read with robots.txt respected and one request at a time per site.",
+    },
+    {
+      id: "pg",
+      label: "Postgres",
+      sub: "searches · leads",
+      kind: "store",
+      detail: "The truth for every search and lead. Each organisation sees only its own rows.",
+    },
+    {
+      id: "leads",
+      label: "Leads",
+      sub: "map · CSV · HubSpot",
+      kind: "external",
+      detail: "A deduplicated list with website, phone and email, and the page each value came from.",
+    },
+  ],
+  edges: [
+    { from: "clients", to: "api" },
+    { from: "api", to: "workers", label: "queue" },
+    { from: "workers", to: "lake", label: "places" },
+    { from: "workers", to: "sites", label: "crawl" },
+    { from: "workers", to: "pg" },
+    { from: "pg", to: "leads" },
+  ],
+  layouts: {
+    // The request runs left to right. Workers reach up to the lake and down to the web.
+    wide: {
+      cell: { x: 176, y: 88 },
+      chip: 132,
+      at: {
+        clients: [0, 1],
+        api: [1, 1],
+        workers: [2, 1],
+        lake: [2, 0],
+        sites: [2, 2],
+        pg: [3, 1],
+        leads: [4, 1],
+      },
+    },
+    // The same run top to bottom. Workers fan out to the right.
+    narrow: {
+      cell: { x: 200, y: 80 },
+      chip: 148,
+      at: {
+        clients: [0, 0],
+        api: [0, 1],
+        workers: [0, 2],
+        lake: [1, 1],
+        sites: [1, 3],
+        pg: [0, 3],
+        leads: [0, 4],
+      },
+    },
+  },
+};
+
+/* ------------------------------------------------------------------ */
+/* f. Extrakter                                                         */
+/* ------------------------------------------------------------------ */
+
+const EXTRAKTER: Diagram = {
+  id: "extrakter",
+  title: "Extrakter: a collector reads the tab, the side panel turns the snapshot into files, all in the browser",
+  caption: "Everything runs in your browser.",
+  nodes: [
+    {
+      id: "tab",
+      label: "Your tab",
+      sub: "the live page",
+      kind: "external",
+      detail: "Any page you have open, including pages behind a login.",
+    },
+    {
+      id: "collector",
+      label: "Collector",
+      sub: "reads the DOM",
+      kind: "service",
+      detail: "Runs in the page's isolated world and returns a plain snapshot. It has no network access of its own.",
+    },
+    {
+      id: "panel",
+      label: "Side panel",
+      sub: "React",
+      kind: "service",
+      detail: "Asks for site access on first use, fetches the stylesheets the page cannot read, and runs the downloads.",
+    },
+    {
+      id: "core",
+      label: "Core",
+      sub: "pure functions",
+      kind: "service",
+      detail: "Turns the snapshot into an extraction and the extraction into files. Unit tested against fixtures.",
+    },
+    {
+      id: "files",
+      label: "Downloads",
+      sub: "PDF · DESIGN.md · ZIP",
+      kind: "store",
+      detail: "19 formats, from a PDF brand report to a Tailwind theme and design tokens.",
+    },
+    {
+      id: "crawl",
+      label: "Site crawl",
+      sub: "background tabs",
+      kind: "service",
+      detail: "Reads the sitemap and the page's navigation, then reads each route with the same collector, three at a time.",
+    },
+    {
+      id: "lookups",
+      label: "Public lookups",
+      sub: "DNS · Wikidata",
+      kind: "external",
+      detail: "Email checks over DNS and company facts from Wikidata. Only when you ask.",
+    },
+  ],
+  edges: [
+    { from: "tab", to: "collector" },
+    { from: "collector", to: "panel", label: "snapshot" },
+    { from: "panel", to: "core" },
+    { from: "core", to: "files" },
+    { from: "panel", to: "crawl", sides: { wide: ["t", "r"] } },
+    { from: "crawl", to: "collector" },
+    { from: "panel", to: "lookups" },
+  ],
+  layouts: {
+    // Tab to file along the middle. The crawl loops back above, lookups hang below.
+    wide: {
+      cell: { x: 190, y: 88 },
+      chip: 132,
+      at: {
+        tab: [0, 1],
+        collector: [1, 1],
+        panel: [2, 1],
+        core: [3, 1],
+        files: [4, 1],
+        crawl: [1, 0],
+        lookups: [2, 2],
+      },
+    },
+    // Tab to file down the left. The panel reaches right, up to the crawl and down to lookups.
+    narrow: {
+      cell: { x: 200, y: 80 },
+      chip: 148,
+      at: {
+        tab: [0, 0],
+        collector: [0, 1],
+        panel: [0, 2],
+        core: [0, 3],
+        files: [0, 4],
+        crawl: [1, 1],
+        lookups: [1, 3],
+      },
+    },
+  },
+};
+
+/* ------------------------------------------------------------------ */
+/* g. Inboxkit                                                          */
+/* ------------------------------------------------------------------ */
+
+const INBOXKIT: Diagram = {
+  id: "inboxkit",
+  title: "Inboxkit: a dashboard and an API set up domains, DNS records and mailboxes for cold email",
+  caption: "Domain, DNS and mailbox setup, done by API.",
+  nodes: [
+    {
+      id: "dashboard",
+      label: "Dashboard",
+      sub: "React",
+      kind: "service",
+      detail: "Set up mailboxes in bulk instead of one at a time.",
+    },
+    {
+      id: "api",
+      label: "API",
+      sub: "REST + webhooks",
+      kind: "service",
+      detail: "The whole setup runs over REST APIs and webhooks, not by hand.",
+    },
+    {
+      id: "domains",
+      label: "Domains",
+      sub: "for cold email",
+      kind: "step",
+      detail: "Each sending domain is set up automatically.",
+    },
+    {
+      id: "dns",
+      label: "DNS records",
+      sub: "SPF · DKIM · DMARC",
+      kind: "step",
+      detail: "The records that tell inboxes a domain's mail can be trusted.",
+    },
+    {
+      id: "mailboxes",
+      label: "Mailboxes",
+      sub: "in bulk",
+      kind: "store",
+      detail: "Mailboxes on each domain, ready for cold email.",
+    },
+  ],
+  edges: [
+    { from: "dashboard", to: "api" },
+    { from: "api", to: "domains" },
+    { from: "domains", to: "dns" },
+    { from: "dns", to: "mailboxes" },
+  ],
+  layouts: {
+    wide: {
+      cell: { x: 156, y: 80 },
+      chip: 132,
+      at: {
+        dashboard: [0, 0],
+        api: [1, 0],
+        domains: [2, 0],
+        dns: [3, 0],
+        mailboxes: [4, 0],
+      },
+    },
+    narrow: {
+      cell: { x: 180, y: 70 },
+      chip: 176,
+      at: {
+        dashboard: [0, 0],
+        api: [0, 1],
+        domains: [0, 2],
+        dns: [0, 3],
+        mailboxes: [0, 4],
+      },
+    },
+  },
+};
+
 export const DIAGRAMS: Record<DiagramId, Diagram> = {
   gtm: GTM,
   scout: SCOUT,
   tryzen: TRYZEN,
+  godraw: GODRAW,
+  prospektor: PROSPEKTOR,
+  extrakter: EXTRAKTER,
+  inboxkit: INBOXKIT,
 };

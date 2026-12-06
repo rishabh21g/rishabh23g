@@ -205,13 +205,17 @@ function SystemEntry({ item, open, onToggle }: { item: SystemListItem; open: boo
           inert={!open}
         >
           <div className="min-w-0 rounded-[4px] border border-exa-ink/25 bg-exa-paper p-4 sm:p-5">
-            {item.details}
-            {item.diagram ? (
-              <section hidden={!opened} className="mt-6 flex min-w-0 flex-col gap-2">
-                <h4 className="exa-label">Architecture diagram</h4>
-                {item.diagram}
-              </section>
-            ) : null}
+            {/* Same layout for every project: the write-up on the left, the architecture diagram on the right
+                (stacked below it on narrow screens). The diagram is the only architecture description. */}
+            <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:gap-8">
+              <div className="min-w-0">{item.details}</div>
+              {item.diagram ? (
+                <section hidden={!opened} className="flex min-w-0 flex-col gap-2.5 lg:self-start">
+                  <h4 className="exa-label">Architecture</h4>
+                  {item.diagram}
+                </section>
+              ) : null}
+            </div>
           </div>
         </motion.div>
       </li>

@@ -13,7 +13,14 @@ import { SystemList } from "./SystemCard";
 import { TechChip } from "./TechChip";
 
 /** Systems with an architecture diagram in constants/DIAGRAMS.ts, shown when the card is opened. */
-const DIAGRAM_FOR: Partial<Record<string, DiagramId>> = { Scout: "scout", Tryzen: "tryzen" };
+const DIAGRAM_FOR: Partial<Record<string, DiagramId>> = {
+  Scout: "scout",
+  GoDraw: "godraw",
+  Tryzen: "tryzen",
+  Prospektor: "prospektor",
+  Extrakter: "extrakter",
+  Inboxkit: "inboxkit",
+};
 
 /** Mono heading for one block of a case study. */
 function DetailHeading({ children }: { children: React.ReactNode }) {
@@ -39,8 +46,6 @@ function SystemDetails({ system }: { system: EngineeringSystem }) {
   const links = [system.repo ? { label: "Source", href: system.repo, sr: "Source code" } : null].filter(
     (l): l is { label: string; href: string; sr: string } => l !== null,
   );
-  const hasPair = system.architecture.length > 0 || system.decisions.length > 0;
-  const hasLower = system.hardProblems.length > 0;
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -68,8 +73,24 @@ function SystemDetails({ system }: { system: EngineeringSystem }) {
         <p className="max-w-[68ch] text-pretty text-[14px] leading-relaxed text-exa-ink/85">{system.problem}</p>
       </header>
 
+      {system.features && system.features.length > 0 ? (
+        <DetailBlock title="What it does">
+          <ul className="grid gap-px overflow-hidden rounded-[3px] border border-exa-line bg-exa-line sm:grid-cols-2">
+            {system.features.map((f) => (
+              <li key={f.name} className="flex min-w-0 flex-col gap-1 bg-exa-paper p-3">
+                <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span className="text-[13.5px] font-medium leading-snug text-exa-ink">{f.name}</span>
+                  {f.route ? <span className="font-mono text-[10.5px] text-exa-sky">{f.route}</span> : null}
+                </span>
+                <span className="text-[12.5px] leading-relaxed text-exa-muted">{f.detail}</span>
+              </li>
+            ))}
+          </ul>
+        </DetailBlock>
+      ) : null}
+
       {system.results.length > 0 ? (
-        <DetailBlock title="Results">
+        <DetailBlock title="Numbers">
           <ul className="flex flex-wrap gap-1.5">
             {system.results.map((r) => (
               <li
@@ -84,52 +105,32 @@ function SystemDetails({ system }: { system: EngineeringSystem }) {
         </DetailBlock>
       ) : null}
 
-      {hasPair ? (
-        <div className="flex flex-col gap-6">
-          {system.architecture.length > 0 ? (
-            <DetailBlock title="Architecture">
-              <ul className="flex flex-col gap-2">
-                {system.architecture.map((line) => (
-                  <li key={line} className={ITEM}>
-                    {TICK}
-                    <span className="min-w-0">{line}</span>
-                  </li>
-                ))}
-              </ul>
-            </DetailBlock>
-          ) : null}
-          {system.decisions.length > 0 ? (
-            <DetailBlock title="Key decisions">
-              <ul className="flex flex-col gap-2">
-                {system.decisions.map((d) => (
-                  <li key={d.decision} className={ITEM}>
-                    {TICK}
-                    <span className="min-w-0">
-                      <span className="font-medium text-exa-ink">{d.decision}</span> {d.why}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </DetailBlock>
-          ) : null}
-        </div>
+      {system.decisions.length > 0 ? (
+        <DetailBlock title="Key decisions">
+          <ul className="flex flex-col gap-2">
+            {system.decisions.map((d) => (
+              <li key={d.decision} className={ITEM}>
+                {TICK}
+                <span className="min-w-0">
+                  <span className="font-medium text-exa-ink">{d.decision}</span> {d.why}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </DetailBlock>
       ) : null}
 
-      {hasLower ? (
-        <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-x-8">
-          {system.hardProblems.length > 0 ? (
-            <DetailBlock title="Hard problems">
-              <ul className="flex flex-col gap-3">
-                {system.hardProblems.map((p) => (
-                  <li key={p.problem} className="flex flex-col gap-1 border-l border-exa-line pl-3 text-[13.5px] leading-relaxed">
-                    <span className="text-exa-ink">{p.problem}</span>
-                    <span className="text-exa-muted">{p.solution}</span>
-                  </li>
-                ))}
-              </ul>
-            </DetailBlock>
-          ) : null}
-        </div>
+      {system.hardProblems.length > 0 ? (
+        <DetailBlock title="Hard problems">
+          <ul className="flex flex-col gap-3">
+            {system.hardProblems.map((p) => (
+              <li key={p.problem} className="flex flex-col gap-1 border-l border-exa-line pl-3 text-[13.5px] leading-relaxed">
+                <span className="text-exa-ink">{p.problem}</span>
+                <span className="text-exa-muted">{p.solution}</span>
+              </li>
+            ))}
+          </ul>
+        </DetailBlock>
       ) : null}
     </div>
   );
