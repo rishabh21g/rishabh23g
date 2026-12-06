@@ -32,8 +32,7 @@ export async function ogAvatar() {
 }
 
 export const SKY = {
-  backgroundImage:
-    "radial-gradient(60% 50% at 50% 0%, rgba(255,255,255,0.12), transparent), linear-gradient(180deg, #00046a 0%, #1818eb 100%)",
+  backgroundColor: "#1818eb",
   color: "white",
   fontFamily: "Hanken",
 } as const;

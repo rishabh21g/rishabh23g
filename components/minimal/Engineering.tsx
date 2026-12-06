@@ -40,7 +40,7 @@ function SystemDetails({ system }: { system: EngineeringSystem }) {
     (l): l is { label: string; href: string; sr: string } => l !== null,
   );
   const hasPair = system.architecture.length > 0 || system.decisions.length > 0;
-  const hasLower = system.hardProblems.length > 0 || system.timeline.length > 0;
+  const hasLower = system.hardProblems.length > 0;
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -85,7 +85,7 @@ function SystemDetails({ system }: { system: EngineeringSystem }) {
       ) : null}
 
       {hasPair ? (
-        <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-x-8">
+        <div className="flex flex-col gap-6">
           {system.architecture.length > 0 ? (
             <DetailBlock title="Architecture">
               <ul className="flex flex-col gap-2">
@@ -127,18 +127,6 @@ function SystemDetails({ system }: { system: EngineeringSystem }) {
                   </li>
                 ))}
               </ul>
-            </DetailBlock>
-          ) : null}
-          {system.timeline.length > 0 ? (
-            <DetailBlock title="Timeline">
-              <ol className="flex flex-col gap-2">
-                {system.timeline.map((m) => (
-                  <li key={m.date + m.label} className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-baseline gap-3">
-                    <span className="font-mono text-[11px] tabular-nums text-exa-muted">{m.date}</span>
-                    <span className="text-[13.5px] leading-relaxed text-exa-ink/85">{m.label}</span>
-                  </li>
-                ))}
-              </ol>
             </DetailBlock>
           ) : null}
         </div>

@@ -42,12 +42,7 @@ export function Hero({ command }: { command?: React.ReactNode }) {
   const { name, email } = RESUME.basics;
 
   return (
-    <header id="top" className="exa-on-sky relative isolate overflow-hidden bg-linear-to-b from-exa-hero-from to-exa-hero-to text-white">
-      {/* one soft highlight from the top centre */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgb(255_255_255/0.10),transparent)]"
-      />
+    <header id="top" className="exa-on-sky relative isolate overflow-hidden bg-exa-hero-to text-white">
       {/* faint grid, fading out from the centre */}
       <div
         aria-hidden

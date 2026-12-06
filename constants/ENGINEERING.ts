@@ -17,9 +17,6 @@ export type EngineeringProblem = { problem: string; solution: string };
 /** A fact with a number, shown as a small stat chip ("13" + "services"). */
 export type EngineeringResult = { value: string; label: string };
 
-/** One dated step. `date` is short and mono, e.g. "Nov 2025" or "15 Nov 2026". */
-export type EngineeringMilestone = { date: string; label: string };
-
 export type EngineeringSystem = {
   name: string;
   /** Role or context, e.g. "Co-founder, CTO". */
@@ -41,7 +38,6 @@ export type EngineeringSystem = {
   decisions: EngineeringDecision[];
   hardProblems: EngineeringProblem[];
   results: EngineeringResult[];
-  timeline: EngineeringMilestone[];
   /** Tool names, rendered as TechChips. */
   stack: string[];
 };
@@ -113,14 +109,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
       { value: "86 ms", label: "p95 instant search at 30 req/s" },
       { value: "~68", label: "design chapters" },
       { value: "21", label: "decision records" },
-    ],
-    timeline: [
-      { date: "May 2026", label: "Joined Enrich Labs." },
-      { date: "26 Jul 2026", label: "First decision record: Go and Python, datastores added in phases." },
-      { date: "7 Aug 2026", label: "One batch engine for every batched route." },
-      { date: "28 Aug 2026", label: "Common Crawl ingestion, ranked by domain authority." },
-      { date: "3–7 Sep 2026", label: "Production load tests and a latency audit on the fleet." },
-      { date: "26 Sep 2026", label: "Moved into one monorepo: 1,011 files, about 153k lines." },
     ],
     stack: ["Go", "Python", "PostgreSQL", "Redis", "OpenSearch", "Qdrant", "ONNX", "Common Crawl", "Docker", "Dokploy"],
   },
@@ -196,16 +184,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
       { value: "6", label: "import formats, from Excalidraw to FigJam" },
       { value: "850+", label: "commits across the app, API, site and admin" },
     ],
-    timeline: [
-      { date: "Nov–Dec 2025", label: "First commit, then realtime collaboration on Yjs." },
-      { date: "Jun 2026", label: "Fastify backend and Yjs relay, then AI diagram generation." },
-      { date: "Jul–Aug 2026", label: "Electron desktop app, LiveKit voice and the MCP endpoint." },
-      { date: "17 Sep 2026", label: "Google Drive, Notion and GitHub. Published boards get real preview cards." },
-      { date: "1 Oct 2026", label: "Voting sessions, cursor chat, reactions and image crop." },
-      { date: "13 Oct 2026", label: "Import from Excalidraw, draw.io, tldraw, Visio, Miro and FigJam." },
-      { date: "16 Oct 2026", label: "Native mind maps. Billing moved to Dodo Payments." },
-      { date: "6 Dec 2026", label: "Moved to godraw.online. Miro and FigJam import announced as live." },
-    ],
     stack: ["React", "Vite", "Canvas API", "Yjs", "y-websocket", "Fastify", "MongoDB", "LiveKit", "MCP", "Electron", "Next.js", "Vercel"],
   },
   {
@@ -216,81 +194,12 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
     href: "https://tryzen.co",
     repo: "",
     pitch: "LinkedIn outreach across many accounts, with every reply in one inbox.",
-    problem:
-      "A LinkedIn account must never do two things at once and must stay inside its limits across every campaign it is in. Every action has to look like that person's own browser.",
-    architecture: [
-      "A Next.js app talks to a Fastify API. The API writes data and its event in one MongoDB transaction, then starts or signals Temporal workflows.",
-      "Temporal runs one serial workflow per sender, plus workflows per lead, campaign and import. Workers do all the I/O.",
-      "An outbox relay tails MongoDB's change stream into Redpanda. Consumers build stats, send webhooks, sync CRMs and push live updates over Socket.IO.",
-      "Our own LinkedIn client sends over HTTP with Chrome's TLS fingerprint. A pinned Chrome driven by Patchright covers UI-only actions and fallbacks, always through the sender's proxy.",
-      "A hosted MCP server gives Claude.ai, ChatGPT and Cursor 68 tools over the public API. It signs in with OAuth 2.1 or an API key.",
-      "One connector SDK runs HubSpot, Attio, Breakcold and cold email tools. Zapier, Make and n8n apps sit on the same public API.",
-    ],
-    decisions: [
-      {
-        decision: "One Temporal workflow per LinkedIn account.",
-        why: "It acts like a single-threaded actor, so quotas hold across campaigns and a one-day wait survives a restart.",
-      },
-      {
-        decision: "Temporal for commands, Redpanda for facts.",
-        why: "Things that must happen once run as workflows. Things that already happened fan out to many readers.",
-      },
-      {
-        decision: "Never retry a write blindly.",
-        why: "If an invite's outcome is unknown, a read must prove it did not land. Then up to 3 HTTP tries and 3 in the browser.",
-      },
-      {
-        decision: "Stateless MCP replicas.",
-        why: "An MCP session would pin a client to one replica. Without it, scaling means adding replicas and a dying one loses nothing.",
-      },
-      {
-        decision: "Our own login first, a shared session as the fallback.",
-        why: "In a live test, a session copied from the owner's browser was signed out on our first call. Our own login with the authenticator code stayed connected next to it.",
-      },
-    ],
-    hardProblems: [
-      {
-        problem:
-          "The HTTP client copied Chrome 151, but the browser path ran Chrome 157, so one account showed two different fingerprints.",
-        solution:
-          "Each sender now uses one pinned Chrome for Testing major for both paths, behind one lock. A re-measure through a real proxy matched JA4.",
-      },
-      {
-        problem: "There is no public API for LinkedIn messaging and invites.",
-        solution:
-          "I captured HAR files from my own account, built the HTTP driver offline against them, then sent the first live invite, message and reply on 17\u00a0Nov.",
-      },
-      {
-        problem:
-          "A user connected through the extension and was signed out of LinkedIn and Tryzen at once. We carried 5 cookies and dropped the ones LinkedIn set between calls, so we looked like a new device.",
-        solution:
-          "The extension now captures the whole LinkedIn cookie jar. It is encrypted at rest and kept across calls in Chrome's order.",
-      },
-      {
-        problem:
-          "Temporal defaults to 4 history shards and a store can never change that count. It capped how many workflows update at once, whatever servers we added.",
-        solution:
-          "I moved production to a fresh store with 512 shards. Every sender workflow was exported with its state and restarted with the same waits.",
-      },
-    ],
-    results: [
-      { value: "1,172", label: "commits in 3 weeks" },
-      { value: "23", label: "apps in each release" },
-      { value: "68", label: "MCP tools" },
-      { value: "0", label: "errors in 1,500 MCP load-test calls" },
-      { value: "512", label: "Temporal history shards" },
-      { value: "48", label: "partitions on the busiest topics" },
-    ],
-    timeline: [
-      { date: "15 Nov 2026", label: "Monorepo, outbox relay, event catalog and sender workflow." },
-      { date: "17 Nov 2026", label: "First live invite, message and reply over our HTTP client." },
-      { date: "18 Nov 2026", label: "Public API keys, signed webhooks, white-label and the docs site." },
-      { date: "20 Nov 2026", label: "Streamed LinkedIn sign-in, deployed to production." },
-      { date: "1 Dec 2026", label: "Temporal on 512 shards. Company search imports live." },
-      { date: "2 Dec 2026", label: "tryzen.co live. Hosted MCP server and HubSpot sync released." },
-      { date: "3 Dec 2026", label: "Full LinkedIn cookie jar released to all 23 apps." },
-      { date: "4 Dec 2026", label: "Sales Navigator lead search import." },
-    ],
+    problem: "Teams run outreach from many LinkedIn accounts and lose track of replies across them.",
+    // Details kept private on purpose. The diagram (constants/DIAGRAMS.ts) shows the shape.
+    architecture: [],
+    decisions: [],
+    hardProblems: [],
+    results: [],
     stack: [
       "TypeScript",
       "Next.js",
@@ -299,8 +208,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
       "Temporal",
       "Redpanda",
       "Socket.IO",
-      "impit",
-      "Patchright",
       "Bun",
       "MCP",
       "HubSpot",
@@ -363,12 +270,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
       { value: "20", label: "decision records" },
       { value: "35", label: "commits in a week" },
     ],
-    timeline: [
-      { date: "3 Oct 2026", label: "v1: CLI, HTTP API and web app, deployed." },
-      { date: "4 Oct 2026", label: "v2: Postgres, Taskiq workers, accounts, credits and the places lake." },
-      { date: "8 Oct 2026", label: "HubSpot push and place suggestions. v1 API removed." },
-      { date: "9 Oct 2026", label: "Lake ingest hardened for production." },
-    ],
     stack: ["Python", "FastAPI", "DuckDB", "PostgreSQL", "Redis", "Overture Maps", "Playwright", "Next.js", "MCP"],
   },
   {
@@ -414,11 +315,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
       { value: "420", label: "unit tests" },
       { value: "9", label: "export formats" },
     ],
-    timeline: [
-      { date: "3 Oct 2026", label: "Core, side panel, landing page and email checks." },
-      { date: "12 Oct 2026", label: "Full-page screenshots." },
-      { date: "15 Oct 2026", label: "DESIGN.md export for AI coding agents." },
-    ],
     stack: ["TypeScript", "React", "Vite", "Bun", "Puppeteer", "Next.js"],
   },
   {
@@ -432,7 +328,6 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
     decisions: [],
     hardProblems: [],
     results: [],
-    timeline: [],
     stack: ["Domains", "DNS", "Mailboxes"],
   },
 ];

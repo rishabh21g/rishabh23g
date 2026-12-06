@@ -118,7 +118,6 @@ Then add `NewCo: { src: "/logos/newco.svg", inset: true }` to `LOGOS` in `Founde
   decisions: [{ decision: "Serve only from our own index.", why: "The reason." }],
   hardProblems: [{ problem: "What broke or was hard.", solution: "How it was solved." }],
   results: [{ value: "13", label: "services" }],              // small stat chips
-  timeline: [{ date: "26 Jul 2026", label: "One dated step." }],
   stack: ["Go", "PostgreSQL", "OpenSearch"],
 },
 ```
