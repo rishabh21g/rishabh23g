@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Hanken_Grotesk, Inter, Instrument_Serif } from "next/font/google";
+import { Geist_Mono, Hanken_Grotesk, Inter, Lora } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { MotionConfig } from "framer-motion";
@@ -40,10 +40,12 @@ const hanken = Hanken_Grotesk({
 });
 
 // Editorial serif for the minimal (Exa-style) home page; italics are the "cursive" accent
-const instrumentSerif = Instrument_Serif({
+// Lora: a calm serif with a cursive italic (the hero name and tagline use it at 600 italic).
+// Kept on the --font-instrument variable so every .exa-serif user picks it up.
+const instrumentSerif = Lora({
   subsets: ["latin"],
   variable: "--font-instrument",
-  weight: "400",
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   display: "swap",
 });
@@ -122,7 +124,7 @@ export default function RootLayout({
         inter.variable,       // Inject Inter CSS variable
         hanken.variable,      // Hanken Grotesk, body of the minimal site
         geistMono.variable,   // Inject Geist Mono CSS variable
-        instrumentSerif.variable, // Inject Instrument Serif CSS variable
+        instrumentSerif.variable, // Lora on --font-instrument (serif headings)
         "font-sans"           // Ensures your globally defined sans font is the default
       )}
     >

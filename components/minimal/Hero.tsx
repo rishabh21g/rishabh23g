@@ -93,11 +93,11 @@ export function Hero({ command }: { command?: React.ReactNode }) {
       <div className="mx-auto grid w-full max-w-[920px] gap-6 px-4 pb-8 pt-7 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:items-end lg:gap-12">
         <div>
           <h1>
-            <span className="exa-serif block text-[40px] leading-[1.02] sm:text-[52px]">
+            <span className="exa-serif block text-[38px] font-semibold italic leading-[1.08] sm:text-[48px]">
               Hey, I&apos;m {name.split(" ")[0]}
               <span className="sr-only"> ({name})</span>
             </span>
-            <span className="exa-serif mt-2 block text-balance text-[20px] italic leading-[1.2] text-white/75 sm:text-[23px]">
+            <span className="exa-serif mt-3 block text-balance text-[19px] font-semibold italic leading-[1.3] text-white/75 sm:text-[22px]">
               backend, crawlers and search infra. GTM on the side. always shipping.
             </span>
           </h1>
