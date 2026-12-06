@@ -7,6 +7,7 @@ import {
 } from "@/constants/ENGINEERING";
 import type { DiagramId } from "@/constants/DIAGRAMS";
 import { LazyFlow } from "@/components/showcase/LazyFlow";
+import { Marquee } from "@/components/ui/marquee";
 import { Section } from "./Section";
 import { SubLabel } from "./SubLabel";
 import { SystemList } from "./SystemCard";
@@ -36,6 +37,10 @@ function DetailBlock({ title, children }: { title: string; children: React.React
     </section>
   );
 }
+
+/** One number: the value on top, what it measures below. */
+const STAT =
+  "flex shrink-0 flex-col gap-0.5 whitespace-nowrap rounded-[3px] border border-exa-line bg-exa-surface/60 px-3 py-2 leading-snug";
 
 /** The expanded case study. Server-rendered, shown by SystemCard when its card opens. */
 function SystemDetails({ system }: { system: EngineeringSystem }) {
@@ -86,23 +91,38 @@ function SystemDetails({ system }: { system: EngineeringSystem }) {
         </DetailBlock>
       ) : null}
 
-      {system.results.length > 0 ? (
-        <DetailBlock title="Numbers">
-          <ul className="flex flex-wrap gap-1.5">
-            {system.results.map((r) => (
-              <li
-                key={r.label}
-                className="inline-flex items-baseline gap-1.5 rounded-[2px] border border-exa-line bg-exa-surface/60 px-2 py-1 text-[12px] leading-snug"
-              >
-                <span className="font-mono text-exa-ink">{r.value}</span>
-                <span className="text-exa-muted">{r.label}</span>
-              </li>
-            ))}
-          </ul>
-        </DetailBlock>
-      ) : null}
 
     </div>
+  );
+}
+
+/** The numbers as one marquee strip, full width along the bottom of the open panel. */
+function SystemNumbers({ system }: { system: EngineeringSystem }) {
+  return (
+    <DetailBlock title="Numbers">
+      {/* One plain list for screen readers (and, with reduced motion, the visible one). */}
+      <ul className="sr-only motion-reduce:not-sr-only motion-reduce:flex motion-reduce:flex-wrap motion-reduce:gap-1.5">
+        {system.results.map((r) => (
+          <li key={r.label} className={STAT}>
+            <span className="font-mono text-[13px] text-exa-ink">{r.value}</span>
+            <span className="text-[11.5px] text-exa-muted">{r.label}</span>
+          </li>
+        ))}
+      </ul>
+      <Marquee
+        aria-hidden
+        pauseOnHover
+        repeat={3}
+        className="-mx-1 p-1 [--duration:45s] [--gap:0.375rem] [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] motion-reduce:hidden"
+      >
+        {system.results.map((r) => (
+          <span key={r.label} className={STAT}>
+            <span className="font-mono text-[13px] text-exa-ink">{r.value}</span>
+            <span className="text-[11.5px] text-exa-muted">{r.label}</span>
+          </span>
+        ))}
+      </Marquee>
+    </DetailBlock>
   );
 }
 
@@ -112,7 +132,6 @@ export function Engineering() {
       title="Crawlers, search indexes and the infra under them"
       intro="Backend and infrastructure in Go, Python and TypeScript: crawlers, search, queues and the services around them."
     >
-
       <SystemList
         label="Systems I've built"
         items={ENGINEERING_SYSTEMS.map((system) => {
@@ -127,6 +146,7 @@ export function Engineering() {
               pitch: system.pitch,
             },
             details: <SystemDetails system={system} />,
+            numbers: system.results.length > 0 ? <SystemNumbers system={system} /> : undefined,
             diagram: diagram ? <LazyFlow id={diagram} /> : undefined,
             stack: system.stack.map((t) => (
               <li key={t}>

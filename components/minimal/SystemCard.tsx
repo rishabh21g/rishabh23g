@@ -40,6 +40,8 @@ export type SystemListItem = {
    * the viewport (and never loads) before then.
    */
   diagram?: React.ReactNode;
+  /** Optional numbers strip, full width under both columns. */
+  numbers?: React.ReactNode;
 };
 
 /**
@@ -177,10 +179,11 @@ function SystemEntry({ item, open, onToggle }: { item: SystemListItem; open: boo
                   <span className="text-exa-sky">{system.domain}</span>
                   <span className="text-exa-muted">{system.period}</span>
                 </p>
-                <p className="mt-2 text-pretty text-[13.5px] leading-snug text-exa-ink/85">{system.pitch}</p>
+                {/* Two lines reserved so the stack starts on the same line in every card. */}
+                <p className="mt-2 min-h-[2lh] text-pretty text-[13.5px] leading-snug text-exa-ink/85">{system.pitch}</p>
               </div>
 
-              <ul aria-label="Stack" className="mt-auto flex flex-wrap gap-1 pt-3">
+              <ul aria-label="Stack" className="flex flex-wrap gap-1 pt-3">
                 {item.stack}
               </ul>
             </div>
@@ -216,6 +219,7 @@ function SystemEntry({ item, open, onToggle }: { item: SystemListItem; open: boo
                 </section>
               ) : null}
             </div>
+            {item.numbers ? <div className="mt-6 border-t border-exa-line pt-5">{item.numbers}</div> : null}
           </div>
         </motion.div>
       </li>
