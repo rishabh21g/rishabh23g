@@ -11,6 +11,12 @@
   color: var(--exa-ink);
 }
 
+/* React Flow gives its pane touch-action: none, so a swipe that starts on the empty canvas
+   never scrolls the page on phones. Pan and zoom are off in FlowDiagram, so hand touch back. */
+.root :global(.react-flow__pane) {
+  touch-action: manipulation;
+}
+
 /* Canvas chrome: no default node frame, a quiet focus ring. */
 .root :global(.react-flow__node) {
   cursor: default;
