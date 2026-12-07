@@ -207,7 +207,8 @@ export const ENGINEERING_SYSTEMS: EngineeringSystem[] = [
     role: "Data engineering",
     period: "Oct 2026",
     domain: "local-business discovery",
-    repo: "",
+    href: "https://prospektor.rishabh.business",
+    repo: "https://github.com/rishabh21g/prospektor",
     pitch: "A region and a category in, a deduplicated local-business list out.",
     problem:
       "B2B databases miss local businesses. Their own websites list emails and phone numbers, but each value needs proof of where it came from.",
