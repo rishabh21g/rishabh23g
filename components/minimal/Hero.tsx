@@ -93,7 +93,7 @@ export function Hero({ command }: { command?: React.ReactNode }) {
               <span className="sr-only"> ({name})</span>
             </span>
             <span className="exa-serif mt-3 block text-balance text-[19px] font-semibold italic leading-[1.3] text-white/75 sm:text-[22px]">
-              backend, crawlers and search infra. GTM on the side. always shipping.
+              I build backend systems, and the tools that help businesses grow.
             </span>
           </h1>
         </div>

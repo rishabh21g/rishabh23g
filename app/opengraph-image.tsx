@@ -36,7 +36,7 @@ export default async function Image() {
                 color: "rgba(255,255,255,0.78)",
               }}
             >
-              backend, crawlers and search infra. GTM on the side. always shipping.
+              I build backend systems, and the tools that help businesses grow.
             </div>
             <div style={{ fontSize: 26, lineHeight: 1.45, marginTop: 34, color: "rgba(255,255,255,0.72)" }}>
               CTO at a stealth startup. Co-founder of Tryzen, founder of GoDraw.
