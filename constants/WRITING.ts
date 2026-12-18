@@ -28,6 +28,15 @@ export type WritingItem = {
 };
 
 export const WRITING: WritingItem[] = [
+  {
+    kind: "x",
+    title: "A 30 second launch trailer for Jellykit",
+    date: "2026-12-18",
+    summary: "Made with LaunchXd, my open source motion design kit for coding agents. Five agents built it in parallel.",
+    href: "https://x.com/rishabh21g/status/2133903329713627438",
+    embedUrl: "https://platform.twitter.com/embed/Tweet.html?id=2133903329713627438",
+    tags: ["launchxd", "motion design"],
+  },
   // {
   //   kind: "external",
   //   title: "How we crawl 10M pages a day",
