@@ -13,6 +13,7 @@ import { TryzenDie } from "./TryzenDie";
  */
 const LOGOS: Record<string, { src: string; inset?: boolean }> = {
   GoDraw: { src: "/logos/godraw.svg" },
+  LaunchXd: { src: "/logos/launchxd.svg", inset: true },
 };
 
 /** Live logos rendered as components (Tryzen's die tumbles when the card is hovered). */

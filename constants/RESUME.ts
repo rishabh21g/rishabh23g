@@ -350,6 +350,18 @@ export const RESUME: ResumeData = {
         "Your AI-native visual workspace: an infinite, collaborative canvas with AI built in.",
       ],
     },
+    {
+      name: "LaunchXd",
+      subtitle: "Creator, open source",
+      progress: "In progress",
+      links: [
+        { key: "live", label: "Live", href: "https://rishabh21g.github.io/launchxd/", icon: FaEarthAsia },
+        { key: "repo", label: "GitHub", href: "https://github.com/rishabh21g/launchxd", icon: FaGithub },
+      ],
+      highlights: [
+        "Motion design for coding agents. Give your agent a brief, get back a finished launch film and the code to change it.",
+      ],
+    },
   ],
 
   education: [

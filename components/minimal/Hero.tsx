@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRightIcon, CoffeeIcon, HeartIcon } from "@phosphor-icons/react/dist/ssr";
 import { RESUME, type ResumeLinkKey } from "@/constants/RESUME";
 import { CopyEmail } from "./fx/CopyEmail";
 import { HeroAscii } from "./fx/HeroAscii";
@@ -12,6 +12,12 @@ const SOCIAL: { key: ResumeLinkKey; label: string }[] = [
   { key: "github", label: "GitHub" },
   { key: "linkedin", label: "LinkedIn" },
   { key: "twitter", label: "X" },
+];
+
+/** Support links shown above the greeting. */
+const SUPPORT = [
+  { label: "Sponsor", href: "https://github.com/sponsors/rishabh21g", Icon: HeartIcon, tint: "text-[#ff8ccf]" },
+  { label: "Buy me a chai", href: "https://buymeachai.ezee.li/rishabh21g", Icon: CoffeeIcon, tint: "text-[#ffd76a]" },
 ];
 
 function linkFor(key: ResumeLinkKey) {
@@ -87,6 +93,21 @@ export function Hero({ command }: { command?: React.ReactNode }) {
       {/* hero copy */}
       <div className="mx-auto grid w-full max-w-[920px] gap-6 px-4 pb-8 pt-7 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:items-end lg:gap-12">
         <div>
+          <div className="mb-4 flex flex-wrap gap-2">
+            {SUPPORT.map(({ label, href, Icon, tint }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-7 items-center gap-1.5 rounded-[2px] border border-white/20 bg-white/[0.04] px-2.5 text-[12.5px] font-medium text-white transition-colors hover:border-white/40 hover:bg-white/10"
+              >
+                <Icon weight="fill" aria-hidden className={`size-3.5 ${tint}`} />
+                {label}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ))}
+          </div>
           <h1>
             <span className="exa-serif block text-[38px] font-semibold italic leading-[1.08] sm:text-[48px]">
               Hey, I&apos;m {name.split(" ")[0]}
